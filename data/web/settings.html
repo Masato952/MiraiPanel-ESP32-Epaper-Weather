@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>MiraiPanel Settings</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+          href="/main.css">
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <a href="/"
+           class="tab">
+            Screenshot
+        </a>
+
+        <a href="/settings"
+           class="tab active">
+            Settings
+        </a>
+
+        <a href="/logs"
+           class="tab">
+            Logs
+        </a>
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- WiFi -->
+    <!-- ===================================== -->
+
+    <div class="card">
+
+        <h2>WiFi</h2>
+
+        <p class="section-desc">
+            Configure wireless network connection.
+        </p>
+
+        <label>SSID</label>
+
+        <input type="text"
+               id="wifi_ssid">
+
+        <label>Password</label>
+
+        <input type="password"
+               id="wifi_password"
+               autocomplete="new-password">
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- Weather -->
+    <!-- ===================================== -->
+
+    <div class="card">
+
+        <h2>Weather</h2>
+
+        <p class="section-desc">
+            Configure JMA forecast city.
+        </p>
+
+        <label>City</label>
+
+        <input type="text"
+               id="weather_city"
+               placeholder="川崎市">
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- Display -->
+    <!-- ===================================== -->
+
+    <div class="card">
+
+        <h2>Display</h2>
+
+        <p class="section-desc">
+            Configure display refresh settings.
+        </p>
+
+        <label>Refresh Interval (minutes)</label>
+
+        <input type="number"
+               id="refresh_interval"
+               min="1"
+               max="1440">
+
+        <label>Timezone Offset</label>
+
+        <input type="number"
+               id="timezone_offset"
+               min="-12"
+               max="14">
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- Actions -->
+    <!-- ===================================== -->
+
+    <div class="card actions">
+
+        <button onclick="saveSettings()">
+            Save Settings
+        </button>
+
+    </div>
+
+    <script src="/settings.js"></script>
+
+</body>
+
+</html>

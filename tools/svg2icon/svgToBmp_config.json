@@ -1,0 +1,17 @@
+{
+  "categories": [
+    {
+      "category": "rainpercent",
+      "sizes": [
+        { "width": 18, "label": "xs", "scale":0.8}
+      ]
+    },
+    {
+      "category": "Celsius",
+      "sizes": [
+        { "width": 18, "label": "xs", "scale":0.75}
+      ]
+    }
+  ],
+  "threshold": 100
+}

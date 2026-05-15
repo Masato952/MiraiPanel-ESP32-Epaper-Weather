@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>MiraiPanel Debug</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+          href="/main.css">
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <a href="/"
+           class="tab active">
+            Screenshot
+        </a>
+
+        <a href="/settings"
+           class="tab">
+            Settings
+        </a>
+
+        <a href="/logs"
+           class="tab">
+            Logs
+        </a>
+
+    </div>
+
+    <div class="info">
+
+        <strong>Display:</strong>
+        792x272 pixels (5.79" E-Paper)
+        <br>
+        <strong>Last Update:</strong>
+        <span id="timestamp">
+            Never
+        </span>
+
+    </div>
+
+    <div class="controls">
+
+        <button onclick="refreshScreen()">
+            Refresh Screenshot
+        </button>
+
+        <button onclick="toggleAutoRefresh()">
+
+            Auto-Refresh:
+
+            <span id="autoStatus">
+                OFF
+            </span>
+
+        </button>
+
+    </div>
+
+    <div class="screen-frame">
+
+        <img id="display"
+             src="/screenshot"
+             alt="Display Screenshot">
+
+    </div>
+
+    <script src="/main.js"></script>
+
+</body>
+</html>

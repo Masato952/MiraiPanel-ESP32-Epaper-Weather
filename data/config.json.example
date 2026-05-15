@@ -1,0 +1,16 @@
+{
+    "wifi": {
+        "ssid": "Your_router_name",
+        "password": "Your_password"
+    },
+
+    "weather": {
+        "city": "川崎市"
+    },
+
+    "display": {
+        "refresh_interval_minutes": 10,
+        "full_refresh_every_n": 6,
+        "timezone_offset_hours": 9
+    }
+}

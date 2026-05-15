@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>MiraiPanel Logs</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="/main.css">
+    <link rel="stylesheet" href="/logs.css">
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <a href="/"
+        class="tab">
+            Screenshot
+        </a>
+
+        <a href="/settings"
+        class="tab">
+            Settings
+        </a>
+
+        <a href="/logs"
+        class="tab active">
+            Logs
+        </a>
+
+    </div>
+
+    <div class="toolbar">
+
+        <button onclick="fetchLogs()">
+            Refresh
+        </button>
+
+        <button onclick="toggleAuto()">
+            Auto:
+            <span id="autoLbl">OFF</span>
+        </button>
+
+    </div>
+
+    <div id="log">
+        Loading...
+    </div>
+
+    <script src="/logs.js"></script>
+
+</body>
+</html>

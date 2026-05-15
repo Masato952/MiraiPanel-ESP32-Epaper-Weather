@@ -1,0 +1,36 @@
+#log {
+    white-space: pre-wrap;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    background: #000;
+
+    color: #0f0;
+
+    padding: 12px;
+
+    border: 1px solid #333;
+
+    border-radius: 12px;
+
+    min-height: 200px;
+
+    max-height: 70vh;
+
+    overflow-y: auto;
+
+    font-family: monospace;
+}
+
+.toolbar {
+    display: flex;
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+
+    flex-wrap: wrap;
+}
+

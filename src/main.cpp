@@ -1,0 +1,240 @@
+#include <Arduino.h>
+#include <WiFi.h>
+#include "esp_ota_ops.h"
+
+#include <SharedConfig.h>
+#include <Pins.h>
+
+#include "DisplayManager.h"
+#include "ConfigManager.h"
+#include "NetworkManager.h"
+#include "OTAManager.h"
+#include "DebugServer.h"
+#include "WeatherModule.h"
+#include "WeatherRenderer.h"
+#include "GraphRenderer.h"
+
+#include <Fonts/Picopixel.h>
+// ============================================================================
+// Global Objects
+// ============================================================================
+LogBuffer gLogBuffer = {};
+DisplayManager  displayManager;
+ConfigManager   config;
+NetworkManager  network;
+OTAManager      otaManager;
+DebugServer     debugServer;
+WeatherModule   weatherModule;
+WeatherRenderer weatherRenderer;
+GraphRenderer graph;
+
+RTC_DATA_ATTR int bootCount = 0;
+RTC_DATA_ATTR int updatesSinceFullRefresh = 0;
+// ============================================================================
+// Forward Declarations
+// ============================================================================
+
+void initializeSystem();
+void printBootInfo();
+void printOTAInfo();
+
+void fetchAllData();
+void renderDisplay();
+void enterDeepSleep();
+bool shouldDoFullRefresh();
+
+// ============================================================================
+// Setup
+// ============================================================================
+
+void setup() {
+
+    Serial.begin(SERIAL_BAUD_RATE);
+    delay(3000);
+
+    initializeSystem();
+    fetchAllData();
+    renderDisplay();
+    DEBUG_PRINTLN("\n[MainTask] Deep sleep disabled - running in continuous mode");
+
+}
+
+// ============================================================================
+// Main Loop
+// ============================================================================
+
+void loop()
+{
+    // OTA handler must run continuously
+
+    otaManager.handle();
+
+    debugServer.handleClient();
+
+    // ====================================
+    // Settings-triggered refresh
+    // ====================================
+
+    if (debugServer.hasPendingRefresh())
+    {
+        Serial.println(
+            "[System] Refresh requested"
+        );
+
+        debugServer.clearPendingRefresh();
+
+        fetchAllData();
+
+        renderDisplay();
+    }
+
+    // ====================================
+    // Periodic refresh
+    // ====================================
+
+    static unsigned long lastUpdate = 0;
+
+    unsigned long refreshInterval =
+        REFRESH_INTERVAL_MINUTES *
+        60 *
+        1000UL;
+
+    if (
+        millis() - lastUpdate >=
+        refreshInterval
+    )
+    {
+        fetchAllData();
+
+        renderDisplay();
+
+        lastUpdate = millis();
+    }
+
+    delay(100);
+}
+
+// ============================================================================
+// Initialize System
+// ============================================================================
+
+void initializeSystem() {
+    printBootInfo();
+    printOTAInfo();
+
+    displayManager.begin();
+    FileSystemManager::begin(true);
+    config.load();
+    Serial.println("[MainTask] Network Init");
+    network.setCredentials(config.getWiFiSSID(), config.getWiFiPassword());
+    if (network.connect(WIFI_CONNECT_TIMEOUT_MS,config.getTimezoneOffset())) {  
+        otaManager.begin(OTA_HOSTNAME,OTA_PASSWORD,OTA_PORT);
+        debugServer.begin(&displayManager,&config);
+    } else {
+        Serial.println("[WiFi] Connection FAILED");
+    }
+    weatherModule.begin(&config);
+
+}
+
+// ============================================================================
+// Print Boot Info
+// ============================================================================
+
+void printBootInfo()
+{
+    Serial.println();
+
+    Serial.println("[System] MiraiPanel Boot");
+
+    Serial.printf(
+        "[System] Firmware Version: %s\n",
+        FW_VERSION
+    );
+}
+
+// ============================================================================
+// Print OTA Info
+// ============================================================================
+
+void printOTAInfo()
+{
+    const esp_partition_t* running =
+        esp_ota_get_running_partition();
+
+    Serial.printf(
+        "[OTA] Running partition: %s\n",
+        running->label
+    );
+
+    Serial.printf(
+        "[OTA] Address: 0x%08X\n",
+        running->address
+    );
+
+    Serial.printf(
+        "[OTA] Size: %u bytes\n",
+        running->size
+    );
+}
+
+
+void fetchAllData()
+{
+    if (!network.isConnected())
+    {
+        return;
+    }
+
+    weatherModule.fetchWeatherData();
+}
+
+void renderDisplay()
+{
+    if (shouldDoFullRefresh()) {
+
+        displayManager.setFullRefreshMode();
+        updatesSinceFullRefresh = 0;
+
+    } else {
+
+        displayManager.setPartialRefreshMode();
+        updatesSinceFullRefresh++;
+    }
+
+    displayManager.beginRender();
+
+    displayManager.clear();
+
+    WeatherData data = weatherModule.getData();
+    data.wifiText = network.getWiFiStatusText();
+
+    weatherRenderer.render(
+        displayManager,
+        data
+    );
+
+    displayManager.endRender();
+
+    displayManager.hibernate();
+}
+
+void enterDeepSleep()
+{
+    int sleepSeconds =
+        config.getRefreshInterval() * 60;
+
+    network.disconnect();
+
+    esp_sleep_enable_timer_wakeup(
+        sleepSeconds * 1000000ULL
+    );
+
+    esp_deep_sleep_start();
+}
+
+bool shouldDoFullRefresh() {
+    if (bootCount == 1) return true;
+    if (updatesSinceFullRefresh >= FULL_REFRESH_EVERY_N) return true;
+    return false;
+}
