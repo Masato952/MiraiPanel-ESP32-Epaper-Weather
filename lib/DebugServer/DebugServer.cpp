@@ -239,6 +239,10 @@ void DebugServer::handleConfig()
         String(_config->getRefreshInterval()) +
         ",";
 
+    json += "\"full_refresh_every_n\":" +
+        String(_config->getFullRefreshEveryN()) +
+        ",";
+
     json += "\"timezone_offset\":" +
         String(_config->getTimezoneOffset());
 
@@ -289,6 +293,15 @@ void DebugServer::handleUpdate()
         _config->setRefreshInterval(
             _server.arg(
                 "refresh_interval"
+            ).toInt()
+        );
+    }
+
+    if (_server.hasArg("full_refresh_every_n"))
+    {
+        _config->setFullRefreshEveryN(
+            _server.arg(
+                "full_refresh_every_n"
             ).toInt()
         );
     }

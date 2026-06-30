@@ -318,6 +318,14 @@ void ConfigManager::setRefreshInterval(
         minutes;
 }
 
+void ConfigManager::setFullRefreshEveryN(
+    int count
+)
+{
+    _fullRefreshEveryN =
+        count;
+}
+
 void ConfigManager::setTimezoneOffset(
     int hours
 )

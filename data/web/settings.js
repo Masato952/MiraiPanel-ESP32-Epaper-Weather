@@ -39,6 +39,11 @@ async function loadConfig()
         cfg.refresh_interval || 10;
 
     document.getElementById(
+        'full_refresh_every_n'
+    ).value =
+        cfg.full_refresh_every_n || 6;
+
+    document.getElementById(
         'timezone_offset'
     ).value =
         cfg.timezone_offset || 9;
@@ -90,6 +95,13 @@ async function saveSettings()
         'refresh_interval',
         document.getElementById(
             'refresh_interval'
+        ).value
+    );
+
+    form.append(
+        'full_refresh_every_n',
+        document.getElementById(
+            'full_refresh_every_n'
         ).value
     );
 

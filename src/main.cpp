@@ -52,6 +52,8 @@ void setup() {
     Serial.begin(SERIAL_BAUD_RATE);
     delay(3000);
 
+    bootCount++;
+
     initializeSystem();
     fetchAllData();
     renderDisplay();
@@ -95,7 +97,7 @@ void loop()
     static unsigned long lastUpdate = 0;
 
     unsigned long refreshInterval =
-        REFRESH_INTERVAL_MINUTES *
+        max(1, config.getRefreshInterval()) *
         60 *
         1000UL;
 
@@ -235,6 +237,6 @@ void enterDeepSleep()
 
 bool shouldDoFullRefresh() {
     if (bootCount == 1) return true;
-    if (updatesSinceFullRefresh >= FULL_REFRESH_EVERY_N) return true;
+    if (updatesSinceFullRefresh >= max(1, config.getFullRefreshEveryN())) return true;
     return false;
 }

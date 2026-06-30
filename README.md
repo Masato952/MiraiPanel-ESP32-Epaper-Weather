@@ -213,6 +213,7 @@ Example:
 
     "display": {
         "refresh_interval_minutes": 10,
+        "full_refresh_every_n": 6,
         "timezone_offset_hours": 9
     }
 }

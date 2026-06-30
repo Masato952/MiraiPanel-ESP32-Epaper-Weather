@@ -92,6 +92,10 @@ public:
         int minutes
     );
 
+    void setFullRefreshEveryN(
+        int count
+    );
+
     void setTimezoneOffset(
         int hours
     );

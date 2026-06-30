@@ -4,7 +4,7 @@
 #include <Arduino.h>
 #include "Logger.h"
 // =============================================================================
-// AeroDashboard Shared Configuration
+// MiraiPanel Shared Configuration
 // =============================================================================
 // This file contains all shared constants and macros that need to be
 // accessible across all library modules.
@@ -23,12 +23,6 @@
 #define DISPLAY_HEIGHT          272
 
 #define DEFAULT_WEATHER_CITY    "川崎市"
-// Module boundaries - SWAPPED: Todoist (Left) | Weather (Right)
-#define TODOIST_MODULE_X        0
-#define TODOIST_MODULE_WIDTH    392
-
-#define WEATHER_MODULE_X        392
-#define WEATHER_MODULE_WIDTH    400
 
 // Refresh settings
 #define REFRESH_INTERVAL_MINUTES    10
@@ -41,63 +35,8 @@
 #define MODULE_START_Y          95
 
 // -----------------------------------------------------------------------------
-// Weather Module Layout
-// -----------------------------------------------------------------------------
-#define WEATHER_HEADER_Y        20
-#define RADAR_X                 254
-#define RADAR_Y                 112
-#define RADAR_DISPLAY_SIZE      140
-
-#define TEMP_X                  200
-#define TEMP_Y                  80
-
-#define CONDITION_X             200
-#define CONDITION_Y             130
-
-#define STATS_Y                 250
-
-// Vitals / Graph (Bottom)
-#define VITALS_LABEL_Y          200
-#define GRAPH_X                 0
-#define GRAPH_Y                 210
-#define GRAPH_WIDTH             220
-#define GRAPH_HEIGHT            50
+// Graph history
 #define GRAPH_HISTORY_POINTS    36
-
-// -----------------------------------------------------------------------------
-// Todoist Module Layout (Relative to TODOIST_MODULE_X)
-// -----------------------------------------------------------------------------
-#define TASK_HEADER_Y           MODULE_START_Y
-#define TASK_LIST_X             1
-#define TASK_LIST_Y             106 // Original was 94, moved down 12px
-#define TASK_LINE_HEIGHT        24
-#define TASK_BULLET_RADIUS      3
-#define TASK_TEXT_OFFSET        22
-#define MAX_VISIBLE_TASKS       6
-
-// -----------------------------------------------------------------------------
-// Weather API Configuration (OpenWeatherMap)
-// -----------------------------------------------------------------------------
-#define DEFAULT_OWM_API_KEY     ""
-#define DEFAULT_LATITUDE        0.0     // Set your latitude in data/config.json
-#define DEFAULT_LONGITUDE       0.0     // Set your longitude in data/config.json
-#define DEFAULT_UNITS           "metric"
-
-// Radar image source
-#define DEFAULT_RADAR_URL       "https://www.mgm.gov.tr/FTPDATA/uzal/radar/ist/istmax15.jpg"
-#define RADAR_CROP_X            390
-#define RADAR_CROP_Y            420
-#define RADAR_CROP_SIZE         39
-
-// -----------------------------------------------------------------------------
-// Todoist API Configuration
-// -----------------------------------------------------------------------------
-#define DEFAULT_TODOIST_TOKEN   ""
-#define DEFAULT_TODOIST_FILTER  "today | overdue"
-#define DEFAULT_MAX_TASKS       9
-
-// Todoist API endpoint
-#define TODOIST_API_URL         "https://api.todoist.com/api/v1/tasks"
 
 // -----------------------------------------------------------------------------
 // Network Configuration
@@ -111,7 +50,7 @@
 
 // NTP server
 #define NTP_SERVER              "pool.ntp.org"
-#define DEFAULT_TIMEZONE_OFFSET 3
+#define DEFAULT_TIMEZONE_OFFSET 9
 
 // -----------------------------------------------------------------------------
 // OTA Update Configuration
@@ -130,15 +69,12 @@
 // Memory Configuration
 // -----------------------------------------------------------------------------
 #define JSON_DOC_SIZE               8192
-#define MAX_TASKS_JSON_SIZE         8192
-#define SSL_CERT_BUFFER_SIZE        2048
 
 // -----------------------------------------------------------------------------
 // File Paths (SPIFFS)
 // -----------------------------------------------------------------------------
 #define CONFIG_FILE_PATH        "/config.json"
 #define STATE_FILE_PATH         "/state.dat"
-#define RADAR_CACHE_PATH        "/radar.jpg"
 
 // -----------------------------------------------------------------------------
 // Debug Configuration
