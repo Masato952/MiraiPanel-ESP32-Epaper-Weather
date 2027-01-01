@@ -28,8 +28,6 @@ WeatherModule   weatherModule;
 WeatherRenderer weatherRenderer;
 GraphRenderer graph;
 
-RTC_DATA_ATTR int bootCount = 0;
-RTC_DATA_ATTR int updatesSinceFullRefresh = 0;
 // ============================================================================
 // Forward Declarations
 // ============================================================================
@@ -41,7 +39,6 @@ void printOTAInfo();
 void fetchAllData();
 void renderDisplay();
 void enterDeepSleep();
-bool shouldDoFullRefresh();
 
 // ============================================================================
 // Setup
@@ -51,8 +48,6 @@ void setup() {
 
     Serial.begin(SERIAL_BAUD_RATE);
     delay(3000);
-
-    bootCount++;
 
     initializeSystem();
     fetchAllData();
@@ -69,7 +64,7 @@ void loop()
 {
     // OTA handler must run continuously
 
-    otaManager.handle();
+    if (config.getOTAPassword().length() >= 12) otaManager.handle();
 
     debugServer.handleClient();
 
@@ -130,8 +125,12 @@ void initializeSystem() {
     Serial.println("[MainTask] Network Init");
     network.setCredentials(config.getWiFiSSID(), config.getWiFiPassword());
     if (network.connect(WIFI_CONNECT_TIMEOUT_MS,config.getTimezoneOffset())) {  
-        otaManager.begin(OTA_HOSTNAME,OTA_PASSWORD,OTA_PORT);
-        debugServer.begin(&displayManager,&config);
+        if (config.getOTAPassword().length() >= 12) {
+            otaManager.begin(OTA_HOSTNAME, config.getOTAPassword().c_str(), OTA_PORT);
+        }
+        if (config.getWebPassword().length() >= 12) {
+            debugServer.begin(&displayManager, &config);
+        }
     } else {
         Serial.println("[WiFi] Connection FAILED");
     }
@@ -193,16 +192,15 @@ void fetchAllData()
 
 void renderDisplay()
 {
-    if (shouldDoFullRefresh()) {
-
+    // Start with a full frame, then use N - 1 partial updates per cycle.
+    static int framesInCycle = 0;
+    if (framesInCycle == 0 || framesInCycle >= max(1, config.getFullRefreshEveryN())) {
         displayManager.setFullRefreshMode();
-        updatesSinceFullRefresh = 0;
-
+        framesInCycle = 0;
     } else {
-
         displayManager.setPartialRefreshMode();
-        updatesSinceFullRefresh++;
     }
+    ++framesInCycle;
 
     displayManager.beginRender();
 
@@ -233,10 +231,4 @@ void enterDeepSleep()
     );
 
     esp_deep_sleep_start();
-}
-
-bool shouldDoFullRefresh() {
-    if (bootCount == 1) return true;
-    if (updatesSinceFullRefresh >= max(1, config.getFullRefreshEveryN())) return true;
-    return false;
 }

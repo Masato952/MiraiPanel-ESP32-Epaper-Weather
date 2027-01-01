@@ -101,8 +101,12 @@ bool ConfigManager::load()
     }
 
     // =========================================
-    // Weather
+    // Security and weather
     // =========================================
+
+    JsonObject security = doc["security"];
+    _webPassword = security["web_password"] | "";
+    _otaPassword = security["ota_password"] | "";
 
     JsonObject weather =
         doc["weather"];
@@ -164,6 +168,8 @@ void ConfigManager::loadDefaults()
 
     _wifiPassword =
         DEFAULT_WIFI_PASSWORD;
+    _webPassword = "";
+    _otaPassword = "";
 
     // =========================================
     // Weather
@@ -215,8 +221,12 @@ bool ConfigManager::save()
         _wifiPassword;
 
     // =========================================
-    // Weather
+    // Security and weather
     // =========================================
+
+    JsonObject security = doc["security"].to<JsonObject>();
+    security["web_password"] = _webPassword;
+    security["ota_password"] = _otaPassword;
 
     JsonObject weather =
         doc["weather"]
@@ -243,49 +253,31 @@ bool ConfigManager::save()
         _timezoneOffsetHours;
 
     // =========================================
-    // Write file
+    // Replace the previous file only after a complete LittleFS write.
     // =========================================
 
-    File configFile =
-        FileSystemManager::open(
-            CONFIG_FILE_PATH,
-            "w"
-        );
-
-    if (!configFile)
-    {
-        DEBUG_PRINTLN(
-            "[ConfigManager] Failed to create config file"
-        );
-
+    if (doc.overflowed()) {
         return false;
     }
-
-    if (
-        serializeJsonPretty(
-            doc,
-            configFile
-        ) == 0
-    )
-    {
-        DEBUG_PRINTLN(
-            "[ConfigManager] Failed to write config file"
-        );
-
-        configFile.close();
-
+    constexpr char tempPath[] = CONFIG_FILE_PATH ".tmp";
+    File file = FileSystemManager::open(tempPath, "w");
+    if (!file) {
+        DEBUG_PRINTLN("[ConfigManager] Failed to create temporary config");
         return false;
     }
-    DEBUG_PRINTF(
-        "[ConfigManager] Saving city=%s\n",
-        _weatherCity.c_str()
-    );
-    configFile.close();
+    const size_t expected = measureJsonPretty(doc);
+    const size_t written = serializeJsonPretty(doc, file);
+    file.close();
 
-    DEBUG_PRINTLN(
-        "[ConfigManager] Configuration saved successfully"
-    );
-
+    File check = FileSystemManager::open(tempPath, "r");
+    const bool complete = check && written == expected && check.size() == expected;
+    check.close();
+    if (!complete || !FileSystemManager::fs().rename(tempPath, CONFIG_FILE_PATH)) {
+        FileSystemManager::remove(tempPath);
+        DEBUG_PRINTLN("[ConfigManager] Failed to save configuration");
+        return false;
+    }
+    DEBUG_PRINTLN("[ConfigManager] Configuration saved successfully");
     return true;
 }
 

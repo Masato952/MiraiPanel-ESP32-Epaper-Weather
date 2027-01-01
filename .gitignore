@@ -32,3 +32,7 @@ __pycache__/
 
 .DS_Store
 Thumbs.db
+
+# Local diagnostic screenshots may contain private network details.
+/doc/png/Logs.png
+/doc/png/Logs_serial.png

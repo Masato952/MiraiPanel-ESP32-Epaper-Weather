@@ -14,7 +14,7 @@
 // -----------------------------------------------------------------------------
 // Firmware Version
 // -----------------------------------------------------------------------------
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.0.0-preview.1"
 
 // -----------------------------------------------------------------------------
 // Display Configuration
@@ -56,7 +56,7 @@
 // OTA Update Configuration
 // -----------------------------------------------------------------------------
 #define OTA_HOSTNAME            "miraipanel"
-#define OTA_PASSWORD            "your_ota_password"
+// OTA password is supplied by the local config.json, never by source code.
 #define OTA_PORT                3232
 
 // -----------------------------------------------------------------------------

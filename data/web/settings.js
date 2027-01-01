@@ -18,7 +18,7 @@ async function loadConfig()
     document.getElementById(
         'wifi_password'
     ).value =
-        cfg.wifi_password || '';
+        ''; // Never retrieve a saved password from the device.
 
     // ====================================
     // Weather
@@ -46,7 +46,7 @@ async function loadConfig()
     document.getElementById(
         'timezone_offset'
     ).value =
-        cfg.timezone_offset || 9;
+        cfg.timezone_offset ?? 9;
 }
 
 // ========================================
@@ -121,12 +121,14 @@ async function saveSettings()
             '/update',
             {
                 method: 'POST',
+                headers: {'X-MiraiPanel-Request': 'settings'},
                 body: form
             }
         );
 
     if (res.ok)
     {
+        document.getElementById('wifi_password').value = '';
         alert("Saved!");
     }
     else

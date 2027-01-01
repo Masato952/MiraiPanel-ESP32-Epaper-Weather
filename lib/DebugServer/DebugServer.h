@@ -42,7 +42,7 @@ private:
     void handleConfig();
     void handleUpdate();
     void handleLogs();
-    void handleRawConfig();
+    bool requireAuth();
     void handleSettingsPage();
 
     void handleNotFound();

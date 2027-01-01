@@ -48,8 +48,11 @@ public:
     }
 
     // =========================================
-    // Weather
+    // Security and weather
     // =========================================
+
+    const String& getWebPassword() const { return _webPassword; }
+    const String& getOTAPassword() const { return _otaPassword; }
 
     const String& getWeatherCity() const
     {
@@ -118,6 +121,8 @@ private:
     String _wifiSSID;
 
     String _wifiPassword;
+    String _webPassword;
+    String _otaPassword;
 
     // =========================================
     // Weather

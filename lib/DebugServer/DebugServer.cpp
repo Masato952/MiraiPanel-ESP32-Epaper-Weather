@@ -40,10 +40,6 @@ void DebugServer::begin(DisplayManager* display,ConfigManager* config) {
         handleUpdate();
     });
 
-    _server.on("/config/raw", [this]()
-    {
-        handleRawConfig();
-    });
     //-------------logs page-------------
     _server.on("/logs.css", [this]()
     {
@@ -77,6 +73,8 @@ void DebugServer::begin(DisplayManager* display,ConfigManager* config) {
     _server.on("/logs", [this]() { handleLogs(); });
     _server.onNotFound([this]() { handleNotFound(); });
 
+    const char* headerKeys[] = {"X-MiraiPanel-Request"};
+    _server.collectHeaders(headerKeys, 1);
     _server.begin();
     _running = true;
 
@@ -90,11 +88,23 @@ void DebugServer::begin(DisplayManager* display,ConfigManager* config) {
     );
 }
 
+bool DebugServer::requireAuth()
+{
+    if (_config && _config->getWebPassword().length() >= 12 &&
+        _server.authenticate("admin", _config->getWebPassword().c_str())) {
+        _server.sendHeader("Cache-Control", "no-store");
+        return true;
+    }
+    _server.requestAuthentication();
+    return false;
+}
+
 void DebugServer::handleFile(
     const char* path,
     const char* contentType
 )
 {
+    if (!requireAuth()) return;
     File file =
         FILESYSTEM.open(path, "r");
 
@@ -125,6 +135,7 @@ void DebugServer::handleClient() {
 
 void DebugServer::handleRoot()
 {
+    if (!requireAuth()) return;
     File file =
         FILESYSTEM.open(
             "/web/main.html",
@@ -151,6 +162,7 @@ void DebugServer::handleRoot()
 }
 
 void DebugServer::handleScreenshot() {
+    if (!requireAuth()) return;
     if (!_display) {
         _server.send(500, "text/plain", "Display manager not initialized");
         return;
@@ -163,6 +175,7 @@ void DebugServer::handleLogs()
 {
     if (_server.hasArg("raw"))
     {
+        if (!requireAuth()) return;
         String out;
 
         out.reserve(
@@ -223,30 +236,15 @@ void DebugServer::handleSettingsPage()
 
 void DebugServer::handleConfig()
 {
-    String json = "{";
-
-    json += "\"wifi_ssid\":\"" +
-        _config->getWiFiSSID() +
-        "\",";
-
-    json += "\"wifi_password\":\"" +
-        _config->getWiFiPassword() +
-        "\",";
-    json += "\"weather_city\":\"" +
-        _config->getWeatherCity() +
-        "\",";
-    json += "\"refresh_interval\":" +
-        String(_config->getRefreshInterval()) +
-        ",";
-
-    json += "\"full_refresh_every_n\":" +
-        String(_config->getFullRefreshEveryN()) +
-        ",";
-
-    json += "\"timezone_offset\":" +
-        String(_config->getTimezoneOffset());
-
-    json += "}";
+    if (!requireAuth()) return;
+    JsonDocument doc;
+    doc["wifi_ssid"] = _config->getWiFiSSID();
+    doc["weather_city"] = _config->getWeatherCity();
+    doc["refresh_interval"] = _config->getRefreshInterval();
+    doc["full_refresh_every_n"] = _config->getFullRefreshEveryN();
+    doc["timezone_offset"] = _config->getTimezoneOffset();
+    String json;
+    serializeJson(doc, json);
 
     _server.send(
         200,
@@ -257,101 +255,48 @@ void DebugServer::handleConfig()
 
 void DebugServer::handleUpdate()
 {
-    String ssid =
-        _config->getWiFiSSID();
+    if (!requireAuth()) return;
+    // Require a same-origin UI request (cross-origin callers cannot set this without CORS).
+    if (_server.header("X-MiraiPanel-Request") != "settings") {
+        _server.send(403, "text/plain", "Forbidden");
+        return;
+    }
+    // Keep the live configuration unchanged if persistence fails.
+    ConfigManager next = *_config;
+    String ssid = _server.hasArg("wifi_ssid")
+        ? _server.arg("wifi_ssid") : next.getWiFiSSID();
+    String password = _server.arg("wifi_password");
+    if (password.isEmpty()) {
+        password = next.getWiFiPassword();
+    }
+    next.setWiFiCredentials(ssid, password);
 
-    String password =
-        _config->getWiFiPassword();
-
-    if (_server.hasArg("wifi_ssid"))
-    {
-        ssid =
-            _server.arg("wifi_ssid");
+    if (_server.hasArg("weather_city")) {
+        next.setWeatherCity(_server.arg("weather_city"));
+    }
+    if (_server.hasArg("refresh_interval")) {
+        next.setRefreshInterval(_server.arg("refresh_interval").toInt());
+    }
+    if (_server.hasArg("full_refresh_every_n")) {
+        next.setFullRefreshEveryN(_server.arg("full_refresh_every_n").toInt());
+    }
+    if (_server.hasArg("timezone_offset")) {
+        next.setTimezoneOffset(_server.arg("timezone_offset").toInt());
     }
 
-    if (_server.hasArg("wifi_password"))
-    {
-        password =
-            _server.arg("wifi_password");
+    if (!next.save()) {
+        _server.send(500, "text/plain", "Save failed");
+        return;
     }
-    if (_server.hasArg("weather_city"))
-    {
+    *_config = next;
+    if (_server.hasArg("weather_city")) {
         _pendingRefresh = true;
-        String city =
-            _server.arg("weather_city");
-
-        _config->setWeatherCity(city);
-
     }
-    _config->setWiFiCredentials(
-        ssid,
-        password
-    );
-
-    if (_server.hasArg("refresh_interval"))
-    {
-        _config->setRefreshInterval(
-            _server.arg(
-                "refresh_interval"
-            ).toInt()
-        );
-    }
-
-    if (_server.hasArg("full_refresh_every_n"))
-    {
-        _config->setFullRefreshEveryN(
-            _server.arg(
-                "full_refresh_every_n"
-            ).toInt()
-        );
-    }
-
-    if (_server.hasArg("timezone_offset"))
-    {
-        _config->setTimezoneOffset(
-            _server.arg(
-                "timezone_offset"
-            ).toInt()
-        );
-    }
-
-    _config->save();
 
     _server.send(
         200,
         "text/plain",
         "OK"
-    );
-}
-
-void DebugServer::handleRawConfig()
-{
-    File file =
-        FILESYSTEM.open(
-            "/config.json",
-            "r"
-        );
-
-    if (!file)
-    {
-        _server.send(
-            404,
-            "text/plain",
-            "config.json not found"
-        );
-
-        return;
-    }
-
-    String content =
-        file.readString();
-
-    file.close();
-
-    _server.send(
-        200,
-        "application/json",
-        content
     );
 }
 

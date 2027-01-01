@@ -1,251 +1,109 @@
 # MiraiPanel
 
-ESP32 E-Paper Weather Dashboard using Japan Meteorological Agency (JMA) forecast data.
+A DIY ESP32-S3 e-paper weather dashboard for Japan, using Japan Meteorological Agency (JMA) forecast data.
 
----
+[日本語](README.ja.md) | [Roadmap](doc/ROADMAP.md) | [Release checks](doc/RELEASE_CHECKLIST.md)
 
-## Overview
+> **v1.0.0-preview.1 · Source preview**
+> The firmware and LittleFS image build locally. This version has not been tested on a CrowPanel. The photo and screenshots show an earlier build. No prebuilt firmware is included.
 
-MiraiPanel is a lightweight ESP32-S3 weather dashboard designed for E-Paper displays.
+![MiraiPanel device](doc/png/screenphoto.jpg)
 
-It uses weather data from the Japan Meteorological Agency (JMA) and provides:
+## What it does
 
-* 3-day weather forecast
-* E-Paper optimized rendering
-* Web configuration interface
-* Web screenshot viewer
-* Web log viewer
-* OTA firmware updates
-* Local city mapping for Japanese cities
+- Three-day weather forecast from JMA, with a local Japanese city mapping database.
+- Monochrome 792 × 272 display with full and partial refresh.
+- Local browser interface for settings, display screenshots and logs.
+- Optional Arduino OTA firmware updates.
+- PNG and SVG bitmap-generation tools for the e-paper display.
 
-The project is designed to run on low-power ESP32 hardware with a clean monochrome UI.
+The firmware runs continuously. Battery life and deep sleep have not been validated. See the release checklist for remaining verification.
 
----
+## Hardware and software
 
-## Hardware
+| Item | Configuration |
+| --- | --- |
+| Board | Elecrow CrowPanel ESP32-S3 5.79-inch E-Paper HMI |
+| Display | 792 × 272, monochrome |
+| PlatformIO environment | esp32-s3-devkitc1-n8r8 (8 MB flash, PSRAM) |
+| Framework | Arduino |
+| Filesystem | LittleFS |
+| Serial | 115200 baud |
 
-* ESP32-S3
-* 5.79" E-Paper display
-* WiFi connection
+The project includes the [N8R8 board definition](boards/esp32-s3-devkitc1-n8r8.json). Open the repository root so PlatformIO can find it. The ESP32 platform and library versions are pinned in [platformio.ini](platformio.ini).
 
-Display resolution:
+The display pin mapping is defined in [Pins.h](lib/SharedConfig/Pins.h). Check your board revision before using different hardware.
 
-```text
-792 x 272
-```
+## Quick start (USB)
 
----
-
-## Features
-
-* JMA weather forecast support
-* ESP32-S3 support
-* E-Paper optimized layout
-* Web-based settings page
-* Live screenshot page
-* Web log viewer
-* OTA firmware update support
-* Dynamic city selection
-* PNG/SVG weather icon pipeline
-* Monochrome bitmap rendering
-
----
-
-## Screenshots
-
-### E-Paper Device
-
-![Device](doc/png/screenphoto.jpg)
-
----
-
-### Screenshot Page
-
-![Screenshot Page](doc/png/screenshot.png)
-
----
-
-### Settings Page
-
-![Settings Page](doc/png/settings.png)
-
----
-
-### Logs Page
-
-![Logs Page](doc/png/Logs.png)
-
----
-
-### Serial Output
-
-![Serial Output](doc/png/Logs_serial.png)
-
----
-
-## Web Interface
-
-MiraiPanel includes a built-in web interface.
-
-Available pages:
-
-| Page        | Description               |
-| ----------- | ------------------------- |
-| `/`         | Live E-Paper screenshot   |
-| `/settings` | WiFi and weather settings |
-| `/logs`     | Device logs               |
-
----
-
-## Weather Source
-
-Weather data is provided by:
-
-Japan Meteorological Agency (JMA)
-
-[https://www.jma.go.jp/](https://www.jma.go.jp/)
-
-Forecast API example:
-
-```text
-https://www.jma.go.jp/bosai/forecast/data/forecast/140000.json
-```
-
----
-
-## City Mapping
-
-The project includes a local Japanese city mapping database.
-
-Example:
-
-```text
-川崎市 -> 140000
-神戸市 -> 280000
-大阪市 -> 270000
-```
-
-This avoids downloading and parsing the large JMA area database on every boot.
-
----
-
-## Project Structure
-
-```text
-lib/
-├── ConfigManager
-├── DebugServer
-├── DisplayManager
-├── FileSystemManager
-├── Logger
-├── NetworkManager
-├── OTAManager
-├── SharedConfig
-├── WeatherModule
-
-src/
-web/
-tools/
-```
-
----
-
-## Weather Icons
-
-Weather icons are converted into monochrome bitmap arrays for ESP32 rendering.
-
-Workflow:
-
-```text
-PNG / SVG
-    ↓
-svgToBmp.py
-    ↓
-WeatherSvgIcons.h
-```
-
-Generated icons are optimized for:
-
-* PROGMEM storage
-* E-Paper rendering
-* Low memory usage
-
----
-
-## Setup
-
-### Install PlatformIO
-
-VSCode + PlatformIO is recommended.
-
----
-
-### Upload filesystem
+1. Install VS Code with PlatformIO or the PlatformIO CLI.
+2. Clone this repository and open its root folder.
+3. For a new setup, copy `data/config.json.example` to `data/config.json`. If you already have a configuration, add the `security` section from the example to your existing file.
+4. Edit the local file to set your Wi-Fi SSID/password and city. To enable the local web interface and OTA, set separate passwords in `security.web_password` and `security.ota_password`. Use at least 12 printable ASCII characters for each. The firmware disables each service if its password is shorter than 12 bytes. Do not commit your local configuration.
+5. Back up your existing settings. Connect the board by USB and run these commands in order.
 
 ```bash
-pio run --target uploadfs
+pio run
+pio run -t upload
+pio run -t uploadfs
+pio device monitor -b 115200
 ```
 
----
+**Upload the firmware first.** Older firmware can serve the entire configuration file over HTTP. Writing the new credentials while that firmware is running could expose them. Then upload the matching LittleFS image with `uploadfs`, which replaces all files on the device. Reset the board and look for the IP address in the serial monitor. If Wi-Fi fails, correct the local config and repeat the filesystem upload.
 
-### Upload firmware
+For a build check without hardware, run `pio run` and `pio run -t buildfs`. Keep LittleFS images private when they include `data/config.json`.
 
-```bash
-pio run --target upload
-```
+## Local web interface
 
----
+On a trusted home LAN, open the IP address shown in the serial monitor and sign in with username `admin` and the configured web password.
 
-## Configuration
+| URL | Purpose |
+| --- | --- |
+| `/` | Current display snapshot |
+| `/settings` | Wi-Fi and weather/display settings |
+| `/logs` | Device logs |
 
-Example:
+![Screenshot page](doc/png/screenshot.png)
 
-```json
-{
-    "wifi": {
-        "ssid": "YourWiFi",
-        "password": "YourPassword"
-    },
+![Settings page](doc/png/settings.png)
 
-    "weather": {
-        "city": "川崎市"
-    },
+Leave the Wi-Fi password field blank to keep the existing password. Reboot after changing Wi-Fi credentials. The screenshots illustrate the earlier working interface; the current version adds access control.
 
-    "display": {
-        "refresh_interval_minutes": 10,
-        "full_refresh_every_n": 6,
-        "timezone_offset_hours": 9
-    }
-}
-```
+The web interface sends credentials over unencrypted HTTP. Do not expose it or OTA (port 3232) to the internet or use them on an untrusted LAN. OTA is disabled unless a local password is configured; use USB as the recovery path. OTA installation has not yet been validated in this release.
 
----
+## Weather data
 
-## OTA Update
+Source: [Japan Meteorological Agency](https://www.jma.go.jp/). Example forecast JSON: [Kanagawa](https://www.jma.go.jp/bosai/forecast/data/forecast/140000.json). This project is not an official JMA product. The data format/availability may change; the forecast is regional, not a guarantee of exact city-level conditions.
 
-MiraiPanel supports OTA firmware updates.
+`data/citymap.json` is a local city-to-forecast-office mapping generated by `tools/generate_citymap.py`. Cities with identical names and regional forecast selection have limitations. If a city is unsupported, inspect the log and select another supported city name.
 
-Default OTA port:
+## Source structure
 
 ```text
-3232
+src/                     Firmware entry point
+lib/ConfigManager/        Local configuration
+lib/NetworkManager/       Wi-Fi and network services
+lib/DisplayManager/       E-paper rendering
+lib/WeatherModule/        Forecast and icons
+lib/DebugServer/          Local web UI
+lib/OTAManager/           Wireless firmware updates
+lib/FileSystemManage/     LittleFS access
+lib/SharedConfig/         Shared settings and logging
+data/                    Local filesystem assets
+tools/                   City map and icon conversion
+doc/                     Screenshots and documentation
 ```
 
----
+## Credits and licensing
 
-## Development Notes
+The previous README identifies the project code as MIT. A complete license file and the rights/attribution for all bundled artwork are being reviewed before a packaged release.
 
-The project originally started as a larger dashboard system and was later simplified into a dedicated JMA weather display.
+Weather icon references:
+- [ciscorn/jma-weather-images](https://github.com/ciscorn/jma-weather-images)
+- [kotamorishi/weather-crow5.7](https://github.com/kotamorishi/weather-crow5.7)
 
-The current focus is:
+See the [PNG tools](tools/png2icon/Readme.md) and [SVG tools](tools/svg2icon/README.md) for the source references. Third-party assets and libraries may have separate terms.
 
-* clean architecture
-* lightweight rendering
-* stable networking
-* E-Paper optimization
+## Feedback
 
----
-
-## License
-
-MIT License
+Issues describing hardware revision, firmware version, reproducible steps and sanitized logs are welcome. Please remove passwords, private network details and personal information before sharing.
