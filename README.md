@@ -4,8 +4,8 @@ A DIY ESP32-S3 e-paper weather dashboard for Japan, using Japan Meteorological A
 
 [日本語](README.ja.md) | [Roadmap](doc/ROADMAP.md) | [Release checks](doc/RELEASE_CHECKLIST.md)
 
-> **v1.0.0-preview.1 · Source preview**
-> The firmware and LittleFS image build locally. This version has not been tested on a CrowPanel. The photo and screenshots show an earlier build. No prebuilt firmware is included.
+> **v1.0.0-preview.2 · Source preview**
+> The firmware and LittleFS image build locally. This version has not been tested on a CrowPanel. The photo and screenshots show an earlier build, where the second column skips tomorrow; this version fixes that. No prebuilt firmware is included.
 
 ![MiraiPanel device](doc/png/screenphoto.jpg)
 

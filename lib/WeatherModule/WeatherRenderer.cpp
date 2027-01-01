@@ -120,14 +120,24 @@ void WeatherRenderer::renderForecastCard(
     // Temperature
     // ====================================
 
+    // JMA omits temperatures that are no longer forecast.
+    char maxBuf[12] = "--";
+    char minBuf[12] = "--";
+
+    if (!isnan(item.tempMax))
+        snprintf(maxBuf, sizeof(maxBuf), "%.0f", item.tempMax);
+
+    if (!isnan(item.tempMin))
+        snprintf(minBuf, sizeof(minBuf), "%.0f", item.tempMin);
+
     char tempBuf[32];
 
     snprintf(
         tempBuf,
         sizeof(tempBuf),
-        "%.0f / %.0f",
-        item.tempMax,
-        item.tempMin
+        "%s / %s",
+        maxBuf,
+        minBuf
     );
 
     displayManager.setTextSize(2);

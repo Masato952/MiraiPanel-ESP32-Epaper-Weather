@@ -1,5 +1,14 @@
 # First release verification
 
+## v1.0.0-preview.2
+
+- [x] Match forecasts to calendar dates. Earlier versions, including preview.1, could show the day after tomorrow in the second column and tomorrow's temperatures under today.
+- [x] Run `test/forecast_parser_test.cpp` on a PC. It covers a saved 17:00 JMA report, a synthetic 05:00 report across a month end, and an empty document.
+- [x] Build the firmware and the filesystem image.
+- [ ] Compare all three columns with the JMA website on the device, after both the 05:00 and 17:00 reports.
+
+The hardware checks below still apply. The measurements below are from preview.1.
+
 ## v1.0.0-preview.1
 
 This tag is a source preview for feedback. No firmware or filesystem binaries are distributed. The hardware checks below remain open.

@@ -1,6 +1,7 @@
 #include "WeatherModule.h"
 
 #include "ConfigManager.h"
+#include "ForecastParser.h"
 
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
@@ -161,29 +162,33 @@ String formatDateLabel(
 }
 
 // ============================================
-// Rain Helper
+// Forecast Helper
 // ============================================
 
-void clearRainProbability(
-    int rain[4]
+static void fillForecastItem(
+    ForecastItem& item,
+    JsonVariantConst root,
+    const char* date
 )
 {
+    const ForecastParser::Day day =
+        ForecastParser::extract(root, date);
+
+    item.dateTime = date;
+    item.dayLabel = formatDateLabel(date);
+    item.weatherCode = day.weatherCode;
+    item.windText = day.wind;
+    item.waveText = day.wave;
+    item.tempMin = day.tempMin;
+    item.tempMax = day.tempMax;
+    item.reliability = day.reliability;
+
     for (int i = 0; i < 4; i++)
     {
-        rain[i] = 255;
+        item.rainProbability[i] = day.rain[i];
     }
 }
 
-void fillDailyRainProbability(
-    int rain[4],
-    int value
-)
-{
-    for (int i = 0; i < 4; i++)
-    {
-        rain[i] = value;
-    }
-}
 // ============================================
 // Fetch Weather
 // ============================================
@@ -237,357 +242,47 @@ WeatherModule::fetchWeatherData()
     }
 
     // ============================================
-    // Index Defines
+    // Dates
     // ============================================
 
-    static constexpr int IDX_TODAY = 0;
-    static constexpr int IDX_TOMORROW = 1;
-    static constexpr int IDX_DAY_AFTER_TOMORROW = 2;
+    const char* firstTime =
+        doc[0]["timeSeries"][0]["timeDefines"][0];
 
-    // ============================================
-    // Root
-    // ============================================
+    const String today =
+        String(firstTime ? firstTime : "").substring(0, 10);
 
-    JsonObject rootToday =
-        doc[IDX_TODAY];
+    char tomorrow[11];
+    char dayAfterTomorrow[11];
 
-    JsonObject rootWeekly =
-        doc[IDX_TOMORROW];
+    if (
+        !ForecastParser::nextDate(today.c_str(), tomorrow) ||
+        !ForecastParser::nextDate(tomorrow, dayAfterTomorrow)
+    )
+    {
+        DEBUG_PRINTLN(
+            "[WeatherModule][ERROR] forecast has no valid date\n"
+        );
+
+        return FetchResult::PARSE_ERROR;
+    }
 
     // ============================================
     // Common Info
     // ============================================
 
     _data.publishingOffice =
-        (const char*)
-        rootToday["publishingOffice"];
+        doc[0]["publishingOffice"] | "";
 
     _data.reportDatetime =
-        (const char*)
-        rootToday["reportDatetime"];
+        doc[0]["reportDatetime"] | "";
 
     // ============================================
-    // Today JSON
+    // Three Days
     // ============================================
 
-    JsonObject todayWeatherArea =
-        rootToday["timeSeries"][0]["areas"][0];
-
-    JsonArray todayTimeDefines =
-        rootToday["timeSeries"][0]["timeDefines"];
-
-    JsonObject todayPopArea =
-        rootToday["timeSeries"][1]["areas"][0];
-
-    JsonArray popTimeDefines =
-        rootToday["timeSeries"][1]["timeDefines"];
-
-    JsonObject todayTempArea =
-        rootToday["timeSeries"][2]["areas"][0];
-
-    // ============================================
-    // Weekly JSON
-    // ============================================
-
-    JsonObject weeklyWeatherArea =
-        rootWeekly["timeSeries"][0]["areas"][0];
-
-    JsonArray weeklyTimeDefines =
-        rootWeekly["timeSeries"][0]["timeDefines"];
-
-    JsonObject weeklyTempArea =
-        rootWeekly["timeSeries"][1]["areas"][0];
-
-    // ============================================
-    // TODAY
-    // ============================================
-
-    _data.today.dayLabel =
-        formatDateLabel(
-            todayTimeDefines[IDX_TODAY]
-        );
-
-    _data.today.dateTime =
-        (const char*)
-        todayTimeDefines[IDX_TODAY];
-
-    _data.today.weatherCode =
-        String(
-            (const char*)
-            todayWeatherArea["weatherCodes"][IDX_TODAY]
-        ).toInt();
-
-    _data.today.windText =
-        (const char*)
-        todayWeatherArea["winds"][IDX_TODAY];
-
-    _data.today.waveText =
-        (const char*)
-        todayWeatherArea["waves"][IDX_TODAY];
-
-    // ============================================
-    // TODAY / TOMORROW RAIN
-    // ============================================
-
-    clearRainProbability(
-        _data.today.rainProbability
-    );
-
-    clearRainProbability(
-        _data.tomorrow.rainProbability
-    );
-
-    JsonArray pops =
-        todayPopArea["pops"];
-
-    String reportTime =
-        rootToday["reportDatetime"];
-
-    int currentDay =
-        reportTime.substring(8, 10).toInt();
-
-    for (int i = 0; i < pops.size(); i++)
-    {
-        String timeStr =
-            (const char*)
-            popTimeDefines[i];
-
-        String popStr =
-            (const char*)
-            pops[i];
-
-        int day =
-            timeStr.substring(8, 10).toInt();
-
-        int hour =
-            timeStr.substring(11, 13).toInt();
-
-        int slot =
-            hour / 6;
-
-        if (slot < 0 || slot > 3)
-            continue;
-
-        int value = 255;
-
-        if (popStr.length() > 0)
-        {
-            value =
-                popStr.toInt();
-        }
-
-        // today
-
-        if (day == currentDay)
-        {
-            _data.today
-                .rainProbability[slot] =
-                    value;
-        }
-
-        // tomorrow
-
-        else if (day == currentDay + 1)
-        {
-            _data.tomorrow
-                .rainProbability[slot] =
-                    value;
-        }
-    }
-
-    // ============================================
-    // TODAY TEMP
-    // ============================================
-
-    _data.today.tempMin = 0;
-
-    _data.today.tempMax = 0;
-
-    JsonArray todayTemps =
-        todayTempArea["temps"];
-
-    DEBUG_PRINTF(
-        "[WeatherModule] todayTemps size=%d\n",
-        todayTemps.size()
-    );
-
-    for (int i = 0; i < todayTemps.size(); i++)
-    {
-        DEBUG_PRINTF(
-            "[WeatherModule] todayTemps[%d]=%s\n",
-            i,
-            (const char*)todayTemps[i]
-        );
-    }
-
-    // --------------------------------------------
-    // Daytime JSON
-    //
-    // ["27","27","17","25"]
-    // today max / today max / tomorrow min / tomorrow max
-    // --------------------------------------------
-
-    if (todayTemps.size() >= 4)
-    {
-        _data.today.tempMin =
-            String(
-                (const char*)
-                todayTemps[2]
-            ).toFloat();
-
-        _data.today.tempMax =
-            String(
-                (const char*)
-                todayTemps[3]
-            ).toFloat();
-    }
-
-    // --------------------------------------------
-    // Evening JSON
-    //
-    // ["17","26"]
-    // tomorrow min / tomorrow max
-    // --------------------------------------------
-
-    else if (todayTemps.size() >= 2)
-    {
-        _data.today.tempMin =
-            String(
-                (const char*)
-                todayTemps[0]
-            ).toFloat();
-
-        _data.today.tempMax =
-            String(
-                (const char*)
-                todayTemps[1]
-            ).toFloat();
-    }
-
-    // ============================================
-    // TOMORROW
-    // ============================================
-
-    _data.tomorrow.dayLabel =
-        formatDateLabel(
-            weeklyTimeDefines[IDX_TOMORROW]
-        );
-
-    _data.tomorrow.dateTime =
-        (const char*)
-        weeklyTimeDefines[IDX_TOMORROW];
-
-    _data.tomorrow.weatherCode =
-        String(
-            (const char*)
-            weeklyWeatherArea["weatherCodes"][IDX_TOMORROW]
-        ).toInt();
-
-    _data.tomorrow.windText =
-        "";
-
-    _data.tomorrow.waveText =
-        "";
-
-    String tomorrowMin =
-        (const char*)
-        weeklyTempArea["tempsMin"][IDX_TOMORROW];
-
-    if (tomorrowMin.length() == 0)
-        tomorrowMin = "0";
-
-    _data.tomorrow.tempMin =
-        tomorrowMin.toFloat();
-
-    String tomorrowMax =
-        (const char*)
-        weeklyTempArea["tempsMax"][IDX_TOMORROW];
-
-    if (tomorrowMax.length() == 0)
-        tomorrowMax = "0";
-
-    _data.tomorrow.tempMax =
-        tomorrowMax.toFloat();
-
-    _data.tomorrow.reliability =
-        (const char*)
-        weeklyWeatherArea["reliabilities"][IDX_TOMORROW];
-
-    // ============================================
-    // DAY AFTER TOMORROW
-    // ============================================
-
-    _data.dayAfterTomorrow.dayLabel =
-        formatDateLabel(
-            weeklyTimeDefines[IDX_DAY_AFTER_TOMORROW]
-        );
-
-    _data.dayAfterTomorrow.dateTime =
-        (const char*)
-        weeklyTimeDefines[IDX_DAY_AFTER_TOMORROW];
-
-    _data.dayAfterTomorrow.weatherCode =
-        String(
-            (const char*)
-            weeklyWeatherArea["weatherCodes"][IDX_DAY_AFTER_TOMORROW]
-        ).toInt();
-
-    _data.dayAfterTomorrow.windText =
-        "";
-
-    _data.dayAfterTomorrow.waveText =
-        "";
-
-    // ============================================
-    // DAY AFTER TOMORROW RAIN
-    // ============================================
-
-    clearRainProbability(
-        _data.dayAfterTomorrow
-            .rainProbability
-    );
-
-    String afterPop =
-        (const char*)
-        weeklyWeatherArea["pops"][IDX_DAY_AFTER_TOMORROW];
-
-    int afterValue = 255;
-
-    if (afterPop.length() > 0)
-    {
-        afterValue =
-            afterPop.toInt();
-    }
-
-    fillDailyRainProbability(
-        _data.dayAfterTomorrow
-            .rainProbability,
-        afterValue
-    );
-
-    String afterMin =
-        (const char*)
-        weeklyTempArea["tempsMin"][IDX_DAY_AFTER_TOMORROW];
-
-    if (afterMin.length() == 0)
-        afterMin = "0";
-
-    _data.dayAfterTomorrow.tempMin =
-        afterMin.toFloat();
-
-    String afterMax =
-        (const char*)
-        weeklyTempArea["tempsMax"][IDX_DAY_AFTER_TOMORROW];
-
-    if (afterMax.length() == 0)
-        afterMax = "0";
-
-    _data.dayAfterTomorrow.tempMax =
-        afterMax.toFloat();
-
-    _data.dayAfterTomorrow.reliability =
-        (const char*)
-        weeklyWeatherArea["reliabilities"][IDX_DAY_AFTER_TOMORROW];
+    fillForecastItem(_data.today, doc, today.c_str());
+    fillForecastItem(_data.tomorrow, doc, tomorrow);
+    fillForecastItem(_data.dayAfterTomorrow, doc, dayAfterTomorrow);
 
     // ============================================
     // Debug Output
