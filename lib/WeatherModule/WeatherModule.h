@@ -1,84 +1,16 @@
-#ifndef WEATHER_MODULE_H
-#define WEATHER_MODULE_H
-
-#include <Arduino.h>
-#include <ArduinoJson.h>
+#pragma once
 
 #include "WeatherData.h"
 
-// Forward declarations
-class DisplayManager;
-class ConfigManager;
-class StateManager;
-
-// ============================================
-// WeatherModule
-// ============================================
-
+// Downloads the JMA forecast for a Japanese municipality.
 class WeatherModule
 {
 public:
+    // On failure the previous forecast stays available.
+    bool update(const String& city);
 
-    // ====================================
-    // Fetch Result
-    // ====================================
-
-    enum class FetchResult
-    {
-        SUCCESS,
-        WIFI_ERROR,
-        HTTP_ERROR,
-        PARSE_ERROR,
-        CITY_ERROR,
-        TIMEOUT
-    };
-
-    // ====================================
-    // Constructor
-    // ====================================
-
-    WeatherModule();
-
-    // ====================================
-    // Begin
-    // ====================================
-
-    void begin(
-        ConfigManager* config
-    );
-
-    // ====================================
-    // Fetch
-    // ====================================
-
-    FetchResult fetchWeatherData();
-
-    // ====================================
-    // Data Access
-    // ====================================
-
-    const WeatherData& getData() const
-    {
-        return _data;
-    }
+    const WeatherData& data() const { return _data; }
 
 private:
-
-    // ====================================
-    // Managers
-    // ====================================
-
-    ConfigManager* _config;
-
-    // ====================================
-    // Weather Data
-    // ====================================
-
     WeatherData _data;
-
-    String buildForecastUrlFromCityName(
-        const String& cityName
-    );
 };
-
-#endif

@@ -1,5 +1,22 @@
 # First release verification
 
+## v1.0.0-preview.4
+
+The code and web pages taken from AeroDashboard were replaced. Tested again on 2027-01-02 on the same CrowPanel.
+
+- [x] Compare all three columns with the JMA data from the 05:00 report; see consecutive dates with the 11:00 report.
+- [ ] Compare all three columns with the JMA data from the 17:00 report.
+- [x] Match the preview.3 screen pixel for pixel, apart from the signal strength.
+- [x] See one full refresh, two partial refreshes, then a full refresh with `full_refresh_every_n` set to 3.
+- [x] Recover after a failed connection at boot and after a dropped connection (simulated in a test build).
+- [x] Repeat the web password, settings and city name checks.
+- [x] Reject a wrong OTA password; update with the right one.
+- [x] Trace the origin and license of bundled artwork and code; add LICENSE and THIRD_PARTY_NOTICES.md.
+- [ ] Restart a real router while the device is running.
+- [ ] Run for 24 hours.
+
+Firmware: 1,441,117 bytes of program flash, 60,444 bytes of static RAM.
+
 ## v1.0.0-preview.3
 
 Tested on 2027-01-02 on a CrowPanel 5.79-inch (ESP32-S3, 8 MB flash, 8 MB PSRAM) over USB and Wi-Fi. The refresh cycle and the reboot check ran on preview.2; that code is unchanged.
@@ -44,7 +61,7 @@ The preview was built on Windows from the release worktree based on `18e416b`. T
 | Program flash | 1,441,357 bytes | 3,342,336 bytes per OTA slot |
 | Firmware binary | 1,441,728 bytes | 3,342,336 bytes per OTA slot |
 
-The generated partition table uses the Arduino framework’s `default_8MB.csv`. LittleFS starts at `0x670000` and spans `0x180000` bytes. The CSV with the same name in the project root describes a different layout. Use the generated table when checking offsets.
+The generated partition table uses the Arduino framework’s `default_8MB.csv`. LittleFS starts at `0x670000` and spans `0x180000` bytes.
 
 ## Build and hardware still to verify
 - [ ] Repeat both builds from a clean checkout of the final release commit.

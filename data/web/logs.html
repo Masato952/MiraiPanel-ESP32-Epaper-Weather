@@ -1,55 +1,24 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-    <title>MiraiPanel Logs</title>
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <link rel="stylesheet" href="/main.css">
-    <link rel="stylesheet" href="/logs.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log | MiraiPanel</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
-
-    <div class="navbar">
-
-        <a href="/"
-        class="tab">
-            Screenshot
-        </a>
-
-        <a href="/settings"
-        class="tab">
-            Settings
-        </a>
-
-        <a href="/logs"
-        class="tab active">
-            Logs
-        </a>
-
-    </div>
-
-    <div class="toolbar">
-
-        <button onclick="fetchLogs()">
-            Refresh
-        </button>
-
-        <button onclick="toggleAuto()">
-            Auto:
-            <span id="autoLbl">OFF</span>
-        </button>
-
-    </div>
-
-    <div id="log">
-        Loading...
-    </div>
-
-    <script src="/logs.js"></script>
-
+    <nav>
+        <b>MiraiPanel</b>
+        <a href="/">Screen</a>
+        <a href="/settings">Settings</a>
+        <a href="/logs" aria-current="page">Log</a>
+    </nav>
+    <p class="bar">
+        <button type="button" id="reload">Reload</button>
+        <label><input type="checkbox" id="follow"> Update every 5 seconds</label>
+        <output id="status"></output>
+    </p>
+    <pre id="log"></pre>
+    <script src="/live.js"></script>
 </body>
 </html>

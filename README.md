@@ -4,8 +4,8 @@ A DIY ESP32-S3 e-paper weather dashboard for Japan, using Japan Meteorological A
 
 [日本語](README.ja.md) | [Roadmap](doc/ROADMAP.md) | [Release checks](doc/RELEASE_CHECKLIST.md)
 
-> **v1.0.0-preview.3 · Source preview**
-> Forecast display, web settings, OTA updates and Wi-Fi recovery were tested on a CrowPanel. The 17:00 forecast on the device and 24-hour operation are still to be checked. The photo and screenshots show an earlier build, where the second column skips tomorrow; preview.2 fixed that. No prebuilt firmware is included.
+> **v1.0.0-preview.4 · Source preview**
+> Forecast display, web settings, OTA updates and Wi-Fi recovery were tested on a CrowPanel. The 17:00 forecast on the device and 24-hour operation are still to be checked. The photo was taken with preview.2, which draws the same screen. No prebuilt firmware is included.
 
 ![MiraiPanel device](doc/png/screenphoto.jpg)
 
@@ -67,9 +67,9 @@ On a trusted home LAN, open the IP address shown in the serial monitor and sign 
 
 ![Settings page](doc/png/settings.png)
 
-Leave the Wi-Fi password field blank to keep the existing password. Reboot after changing Wi-Fi credentials. The screenshots illustrate the earlier working interface; the current version adds access control.
+Leave the Wi-Fi password field blank to keep the existing password. Reboot after changing Wi-Fi credentials. 
 
-The web interface sends credentials over unencrypted HTTP. Do not expose it or OTA (port 3232) to the internet or use them on an untrusted LAN. OTA is disabled unless a local password is configured; use USB as the recovery path. OTA installation has not yet been validated in this release.
+The web interface sends credentials over unencrypted HTTP. Do not expose it or OTA (port 3232) to the internet or use them on an untrusted LAN. OTA is disabled unless a local password is configured; use USB as the recovery path.
 
 ## Weather data
 
@@ -81,14 +81,15 @@ Source: [Japan Meteorological Agency](https://www.jma.go.jp/). Example forecast 
 
 ```text
 src/                     Firmware entry point
-lib/ConfigManager/        Local configuration
-lib/NetworkManager/       Wi-Fi and network services
-lib/DisplayManager/       E-paper rendering
-lib/WeatherModule/        Forecast and icons
-lib/DebugServer/          Local web UI
-lib/OTAManager/           Wireless firmware updates
-lib/FileSystemManage/     LittleFS access
-lib/SharedConfig/         Shared settings and logging
+lib/Board/                Wiring, panel size and version
+lib/Panel/                Drawing and e-paper refresh
+lib/WeatherModule/        Forecast, layout and icons
+lib/WifiLink/             Wi-Fi connection and recovery
+lib/WebConsole/           Local web pages
+lib/OtaUpdate/            Wireless firmware updates
+lib/Settings/             Local configuration
+lib/FileSystemManage/     LittleFS mounting
+lib/AppLog/               Serial and web log
 data/                    Local filesystem assets
 tools/                   City map and icon conversion
 doc/                     Screenshots and documentation
@@ -96,13 +97,14 @@ doc/                     Screenshots and documentation
 
 ## Credits and licensing
 
-The previous README identifies the project code as MIT. A complete license file and the rights/attribution for all bundled artwork are being reviewed before a packaged release.
+- Weather icons: [ciscorn/jma-weather-images](https://github.com/ciscorn/jma-weather-images) (CC0)
+- Celsius and humidity icons: [Meteocons](https://github.com/basmilius/meteocons) by Bas Milius (MIT)
+- Icon converter: adapted from [kotamorishi/weather-crow5.7](https://github.com/kotamorishi/weather-crow5.7) (MIT)
+- Display driver: [GxEPD2](https://github.com/ZinggJM/GxEPD2) (GPL-3.0)
 
-Weather icon references:
-- [ciscorn/jma-weather-images](https://github.com/ciscorn/jma-weather-images)
-- [kotamorishi/weather-crow5.7](https://github.com/kotamorishi/weather-crow5.7)
+MiraiPanel started from [AeroDashboard](https://github.com/cuneytozseker/AeroDashboard-Public) by cuneytozseker. Versions up to preview.3 contained its code; preview.4 replaced it.
 
-See the [PNG tools](tools/png2icon/Readme.md) and [SVG tools](tools/svg2icon/README.md) for the source references. Third-party assets and libraries may have separate terms.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license texts and libraries. MiraiPanel's own code is available under the [MIT License](LICENSE). Compiled firmware also contains GPL-3.0 code, so distributing it means following GPL-3.0.
 
 ## Feedback
 

@@ -4,8 +4,8 @@
 
 ESP32-S3と電子ペーパーを使用した、日本国内向けの自作天気予報端末です。気象庁の予報データを取得し、モノクロ画面に表示します。
 
-> **v1.0.0-preview.3 · ソースコード先行公開**
-> CrowPanelの実機で、予報の表示、Web設定、OTA更新、Wi-Fiの再接続を確認しました。17時発表の予報の実機表示と、24時間の連続動作は未確認です。写真と画面例は旧バージョンのもので、2列目が明日ではなく明後日の予報になっています。preview.2で修正済みです。書き込み用のバイナリは配布していません。
+> **v1.0.0-preview.4 · ソースコード先行公開**
+> CrowPanelの実機で、予報の表示、Web設定、OTA更新、Wi-Fiの再接続を確認しました。17時発表の予報の実機表示と、24時間の連続動作は未確認です。写真はpreview.2で撮影したもので、画面の内容は今回の版と同じです。書き込み用のバイナリは配布していません。
 
 ![MiraiPanelの実機](doc/png/screenphoto.jpg)
 
@@ -68,7 +68,7 @@ pio device monitor -b 115200
 
 ![設定ページ](doc/png/settings.png)
 
-Wi-Fiパスワード欄を空欄のまま保存すると、既存のパスワードを維持します。Wi-Fi設定の変更後は再起動してください。画像は従来の動作画面です。
+Wi-Fiパスワード欄を空欄のまま保存すると、既存のパスワードを維持します。Wi-Fi設定の変更後は再起動してください。
 
 Web通信は暗号化されていないHTTPを使用します。信頼できる家庭内LANに限定し、インターネットへ公開しないでください。OTA更新も家庭内LANだけで使用してください。
 
@@ -76,7 +76,11 @@ Web通信は暗号化されていないHTTPを使用します。信頼できる�
 
 天気予報データは[気象庁](https://www.jma.go.jp/)から取得しています。本プロジェクトは気象庁の公式サービスではありません。市町村によっては同じ予報地域の情報が表示されます。
 
-天気アイコンの出典やライセンスについては[英語版README](README.md#credits-and-licensing)を参照してください。
+天気アイコンは [ciscorn/jma-weather-images](https://github.com/ciscorn/jma-weather-images)（CC0）、℃と湿度のアイコンは [Meteocons](https://github.com/basmilius/meteocons)（MIT）を使用しています。
+
+MiraiPanelは、cuneytozseker氏の [AeroDashboard](https://github.com/cuneytozseker/AeroDashboard-Public) を出発点に開発しました。preview.3までは同プロジェクトのコードを含んでいましたが、preview.4で置き換えました。
+
+ライセンス全文と使用ライブラリは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。MiraiPanel本体のコードは [MIT License](LICENSE) で公開しています。ビルドしたファームウェアにはGPL-3.0のライブラリが含まれるため、配布する場合はGPL-3.0にも従ってください。
 
 ## 今後について
 

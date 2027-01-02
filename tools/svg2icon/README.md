@@ -53,8 +53,9 @@ Example:
 - cloud_sm
 - sun_lg
 
-# References
+# Sources
 
-SVG weather icon reference:
+- `svgToBmp.py` is adapted from [kotamorishi/weather-crow5.7](https://github.com/kotamorishi/weather-crow5.7) (MIT).
+- The SVG icons are from [Meteocons](https://github.com/basmilius/meteocons) (MIT).
 
-https://github.com/kotamorishi/weather-crow5.7/tree/main/tools
+See [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

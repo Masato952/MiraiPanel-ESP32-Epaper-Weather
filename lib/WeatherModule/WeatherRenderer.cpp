@@ -4,13 +4,12 @@
 
 
 void WeatherRenderer::render(
-    DisplayManager& displayManager,
-    const WeatherData& data
+    Panel& panel,
+    const WeatherData& data,
+    const String& signal
 )
 {
-    displayManager.fillScreen(GxEPD_WHITE);
-
-    displayManager.setTextColor(GxEPD_BLACK);
+    panel.erase();
 
     // ====================================
     // Layout
@@ -29,7 +28,7 @@ void WeatherRenderer::render(
     // ====================================
 
     renderForecastCard(
-        displayManager,
+        panel,
         startX,
         startY,
         cardW,
@@ -38,7 +37,7 @@ void WeatherRenderer::render(
     );
 
     renderForecastCard(
-        displayManager,
+        panel,
         startX + cardW + gap,
         startY,
         cardW,
@@ -47,7 +46,7 @@ void WeatherRenderer::render(
     );
 
     renderForecastCard(
-        displayManager,
+        panel,
         startX + (cardW + gap) * 2,
         startY,
         cardW,
@@ -58,31 +57,27 @@ void WeatherRenderer::render(
     // Footer
     // ====================================
 
-    displayManager.setFont(nullptr);
-
-    displayManager.setTextSize(1);
-
-    displayManager.drawUTF8(
+    panel.text(
         20,
         255,
         data.cityName.c_str()
     );
 
-    displayManager.drawUTF8(
+    panel.text(
         300,
         255,
         data.publishingOffice.c_str()
     );
 
-    displayManager.drawUTF8(
+    panel.text(
         620,
         255,
-        data.wifiText.c_str()
+        signal
     );
 }
 
 void WeatherRenderer::renderForecastCard(
-    DisplayManager& displayManager,
+    Panel& panel,
     int x,
     int y,
     int w,
@@ -94,23 +89,13 @@ void WeatherRenderer::renderForecastCard(
     // Card Border
     // ====================================
 
-    displayManager.drawRect(
-        x,
-        y,
-        w,
-        h,
-        GxEPD_BLACK
-    );
+    panel.frame(x, y, w, h);
 
     // ====================================
     // Day Label
     // ====================================
 
-    displayManager.setFont(nullptr);
-
-    displayManager.setTextSize(2);
-
-    displayManager.drawUTF8(
+    panel.text(
         x + 16,
         y + 28,
         item.dayLabel.c_str()
@@ -140,16 +125,14 @@ void WeatherRenderer::renderForecastCard(
         minBuf
     );
 
-    displayManager.setTextSize(2);
-
-    displayManager.drawUTF8(
+    panel.text(
         x + 150,
         y + 28,
         tempBuf
     );
 
     drawIcon(
-        displayManager,
+        panel,
         x + 210,
         y + 14,
         Celsius_xs
@@ -177,7 +160,7 @@ void WeatherRenderer::renderForecastCard(
             y + 38;
 
         drawIcon(
-            displayManager,
+            panel,
             iconX,
             iconY,
             bmp
@@ -192,13 +175,11 @@ void WeatherRenderer::renderForecastCard(
             item.weatherCode
         );
 
-    displayManager.setTextSize(2);
-
     // center align
     int textX =
         x + 16;
 
-    displayManager.drawUTF8(
+    panel.text(
         textX,
         y + 125,
         weatherText
@@ -208,8 +189,6 @@ void WeatherRenderer::renderForecastCard(
     // ====================================
     // Rain Probability
     // ====================================
-
-    displayManager.setTextSize(2);
 
     const char* labels[4] =
     {
@@ -229,7 +208,7 @@ void WeatherRenderer::renderForecastCard(
         56;
 
     drawIcon(
-        displayManager,
+        panel,
         startX,
         startY + 8,
         rainpercent_xs
@@ -241,7 +220,7 @@ void WeatherRenderer::renderForecastCard(
             startX + i * colWidth;
 
         // time label
-        displayManager.drawUTF8(
+        panel.text(
             colX + 10,
             startY,
             labels[i]
@@ -269,7 +248,7 @@ void WeatherRenderer::renderForecastCard(
             );
         }
 
-        displayManager.drawUTF8(
+        panel.text(
             colX + 24,
             startY + 28,
             popText
@@ -282,7 +261,7 @@ void WeatherRenderer::renderForecastCard(
 
     // if (item.windText.length() > 0)
     // {
-    //     displayManager.drawUTF8(
+    //     panel.text(
     //         x + 18,
     //         y + 192,
     //         item.windText.c_str()
@@ -291,7 +270,7 @@ void WeatherRenderer::renderForecastCard(
 }
 
 uint16_t WeatherRenderer::drawIcon(
-    DisplayManager& displayManager,
+    Panel& panel,
     int x,
     int y,
     const unsigned char* bmp
@@ -309,14 +288,7 @@ uint16_t WeatherRenderer::drawIcon(
     const unsigned char* imageData =
         bmp + 4;
 
-    displayManager.drawBitmap(
-        x,
-        y,
-        imageData,
-        width,
-        height,
-        GxEPD_BLACK
-    );
+    panel.bitmap(x, y, width, height, imageData);
 
     return width;
 }

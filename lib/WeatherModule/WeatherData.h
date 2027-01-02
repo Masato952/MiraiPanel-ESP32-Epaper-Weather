@@ -77,7 +77,6 @@ struct WeatherData
     // 横浜地方気象台
     String publishingOffice;
 
-    String wifiText;
     String cityName;
     // 2026-05-13T11:00:00+09:00
     String reportDatetime;

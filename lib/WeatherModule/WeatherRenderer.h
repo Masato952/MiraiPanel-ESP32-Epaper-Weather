@@ -1,7 +1,7 @@
 #ifndef WEATHER_RENDERER_H
 #define WEATHER_RENDERER_H
 
-#include "DisplayManager.h"
+#include "Panel.h"
 #include "WeatherData.h"
 
 class WeatherRenderer
@@ -9,12 +9,13 @@ class WeatherRenderer
 public:
 
     void render(
-        DisplayManager& displayManager,
-        const WeatherData& data
+        Panel& panel,
+        const WeatherData& data,
+        const String& signal
     );
 
     void renderForecastCard(
-        DisplayManager& displayManager,
+        Panel& panel,
         int x,
         int y,
         int w,
@@ -23,7 +24,7 @@ public:
     );
 
     uint16_t drawIcon(
-        DisplayManager& displayManager,
+        Panel& panel,
         int x,
         int y,
         const unsigned char* bmp

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Screen | MiraiPanel</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav>
+        <b>MiraiPanel</b>
+        <a href="/" aria-current="page">Screen</a>
+        <a href="/settings">Settings</a>
+        <a href="/logs">Log</a>
+    </nav>
+    <p class="bar">
+        <button type="button" id="reload">Reload</button>
+        <label><input type="checkbox" id="follow"> Update every 5 seconds</label>
+        <output id="status"></output>
+    </p>
+    <img id="screen" alt="Current e-paper image" width="792" height="272">
+    <script src="/live.js"></script>
+</body>
+</html>
