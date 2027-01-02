@@ -1,15 +1,34 @@
 #include "WeatherRenderer.h"
+#include "ReportTime.h"
 #include "WeatherPngIcons.h"
 #include "WeatherSvgIcons.h"
 
+// "2027-01-02T11:00:00+09:00" becomes "1月2日 11:00発表"
+static String issueLabel(const String& reportDatetime)
+{
+    ReportTime::Fields time;
+    if (!ReportTime::parse(reportDatetime.c_str(), time)) return "";
+
+    char label[40];
+    snprintf(label, sizeof(label), "%d月%d日 %02d:%02d発表",
+        time.month, time.day, time.hour, time.minute);
+    return label;
+}
 
 void WeatherRenderer::render(
     Panel& panel,
     const WeatherData& data,
-    const String& signal
+    const String& signal,
+    bool outdated
 )
 {
     panel.erase();
+
+    const String issued = issueLabel(data.reportDatetime);
+    if (issued.isEmpty())
+        panel.banner("天気予報を取得できていません");
+    else if (outdated)
+        panel.banner("古い予報です。新しい予報を取得できていません（" + issued + "）");
 
     // ====================================
     // Layout
@@ -67,6 +86,12 @@ void WeatherRenderer::render(
         300,
         255,
         data.publishingOffice.c_str()
+    );
+
+    panel.text(
+        450,
+        255,
+        issued
     );
 
     panel.text(

@@ -53,6 +53,16 @@ void Panel::text(int x, int baseline, const String& utf8)
     _font.drawUTF8(x, baseline, utf8.c_str());
 }
 
+void Panel::banner(const String& utf8)
+{
+    block(0, 0, Board::ScreenWidth, 24);
+    _font.setForegroundColor(White);
+    _font.setBackgroundColor(Black);
+    text(20, 18, utf8);
+    _font.setForegroundColor(Black);
+    _font.setBackgroundColor(White);
+}
+
 void Panel::show(bool fullRefresh)
 {
     const uint8_t* pixels = _canvas.getBuffer();

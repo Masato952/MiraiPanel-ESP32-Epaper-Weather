@@ -42,6 +42,11 @@ int main()
         CHECK(d.weatherCode == 101);
         CHECK(d.tempMin == 1); CHECK(d.tempMax == 9);
         checkRain(d, 10, 10, 10, 10);
+        // Third column after midnight: only in the weekly forecast
+        d = extract(doc, "2027-01-04");
+        CHECK(d.weatherCode > 0);
+        CHECK(!isnan(d.tempMin)); CHECK(!isnan(d.tempMax));
+        CHECK(d.rain[0] != 255);
     }
 
     {

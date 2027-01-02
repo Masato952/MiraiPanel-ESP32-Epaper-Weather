@@ -3,6 +3,7 @@
 #include "AppLog.h"
 #include "CityMap.h"
 #include "ForecastParser.h"
+#include "ReportTime.h"
 
 #include <HTTPClient.h>
 #include <time.h>
@@ -66,7 +67,19 @@ static bool download(const String& office, JsonDocument& report)
     return !problem;
 }
 
+bool WeatherModule::outdated() const
+{
+    return ReportTime::outdated(_data.reportDatetime.c_str(), time(nullptr));
+}
+
 bool WeatherModule::update(const String& city)
+{
+    const bool fetched = fetch(city);
+    if (!_report.isNull()) arrangeDays();
+    return fetched;
+}
+
+bool WeatherModule::fetch(const String& city)
 {
     String office;
     if (CityMap::findOffice(city, office) != CityMap::Result::FOUND)
@@ -78,12 +91,8 @@ bool WeatherModule::update(const String& city)
     JsonDocument report;
     if (!download(office, report)) return false;
 
-    char today[11] = "";
-    char tomorrow[11];
-    char dayAfter[11];
-    strlcpy(today, report[0]["timeSeries"][0]["timeDefines"][0] | "", sizeof(today));
-    if (!ForecastParser::nextDate(today, tomorrow) ||
-        !ForecastParser::nextDate(tomorrow, dayAfter))
+    char next[11];
+    if (!ForecastParser::nextDate(report[0]["timeSeries"][0]["timeDefines"][0], next))
     {
         AppLog::line("[Weather] Forecast has no valid date");
         return false;
@@ -93,10 +102,22 @@ bool WeatherModule::update(const String& city)
     _data.cityName = city;
     _data.publishingOffice = report[0]["publishingOffice"] | "";
     _data.reportDatetime = report[0]["reportDatetime"] | "";
+    _report = std::move(report);
     AppLog::line("[Weather] %s, report %s", city.c_str(), _data.reportDatetime.c_str());
-
-    _data.today = forecastFor(report, today);
-    _data.tomorrow = forecastFor(report, tomorrow);
-    _data.dayAfterTomorrow = forecastFor(report, dayAfter);
     return true;
+}
+
+void WeatherModule::arrangeDays()
+{
+    char today[11];
+    char tomorrow[11];
+    char dayAfter[11];
+    ReportTime::firstDay(
+        _report[0]["timeSeries"][0]["timeDefines"][0], time(nullptr), today);
+    ForecastParser::nextDate(today, tomorrow);
+    ForecastParser::nextDate(tomorrow, dayAfter);
+
+    _data.today = forecastFor(_report, today);
+    _data.tomorrow = forecastFor(_report, tomorrow);
+    _data.dayAfterTomorrow = forecastFor(_report, dayAfter);
 }

@@ -11,7 +11,8 @@ public:
     void render(
         Panel& panel,
         const WeatherData& data,
-        const String& signal
+        const String& signal,
+        bool outdated
     );
 
     void renderForecastCard(

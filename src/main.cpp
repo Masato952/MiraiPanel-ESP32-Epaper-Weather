@@ -2,6 +2,7 @@
 #include "FileSystemManager.h"
 #include "OtaUpdate.h"
 #include "Panel.h"
+#include "ReportTime.h"
 #include "Settings.h"
 #include "SetupMode.h"
 #include "Version.h"
@@ -26,11 +27,16 @@ static unsigned long refreshedAt = 0;
 static void refreshScreen()
 {
     static int partialsLeft = 0;
+    static bool hadBanner = false;
 
     forecastCurrent = wifi.isUp() && weather.update(settings.city);
-    renderer.render(panel, weather.data(), wifi.signalText());
+    const bool outdated = weather.outdated();
+    renderer.render(panel, weather.data(), wifi.signalText(), outdated);
 
-    const bool full = partialsLeft <= 0;
+    const bool banner = outdated || weather.data().reportDatetime.isEmpty();
+    // A partial refresh would leave a shadow of the black banner.
+    const bool full = partialsLeft <= 0 || banner != hadBanner;
+    hadBanner = banner;
     partialsLeft = full ? settings.fullRefreshEvery - 1 : partialsLeft - 1;
     panel.show(full);
     refreshedAt = millis();
@@ -43,6 +49,11 @@ static void startServices()
     servicesRunning = true;
 
     configTime(settings.utcOffsetHours * 3600, 0, "ntp.nict.jp", "pool.ntp.org");
+    // The first screen needs today's date. Without it, the report's is used.
+    for (const unsigned long start = millis();
+        !ReportTime::clockIsSet(time(nullptr)) && millis() - start < 5000;)
+        delay(50);
+
     if (settings.webEnabled()) web.begin();
     if (settings.otaEnabled()) OtaUpdate::begin(settings.otaPassword);
 }

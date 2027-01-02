@@ -19,6 +19,7 @@ public:
     void block(int x, int y, int w, int h); // filled
     void bitmap(int x, int y, int w, int h, const uint8_t* bits);
     void text(int x, int baseline, const String& utf8);
+    void banner(const String& utf8); // white on black, along the top edge
 
     // Full refreshes flash the screen and remove ghosting. Partial refreshes
     // are faster and leave faint traces.
