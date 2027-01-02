@@ -16,6 +16,7 @@ public:
 
     void erase();
     void frame(int x, int y, int w, int h);
+    void block(int x, int y, int w, int h); // filled
     void bitmap(int x, int y, int w, int h, const uint8_t* bits);
     void text(int x, int baseline, const String& utf8);
 

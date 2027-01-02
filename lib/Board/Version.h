@@ -1,3 +1,3 @@
 #pragma once
 
-#define MIRAI_VERSION "1.0.0-preview.4"
+#define MIRAI_VERSION "1.1.0-dev"

@@ -34,6 +34,12 @@ bool WifiLink::waitUntilUp(unsigned long timeoutMs) const
     return isUp();
 }
 
+void WifiLink::shareRadio(bool shared)
+{
+    WiFi.setAutoReconnect(!shared);
+    if (shared) WiFi.disconnect();
+}
+
 WifiLink::Event WifiLink::poll()
 {
     const bool up = isUp();
@@ -51,7 +57,7 @@ WifiLink::Event WifiLink::poll()
         return Event::Down;
     }
 
-    if (!up && millis() - _attemptedAt >= RetryMs)
+    if (!up && !_name.isEmpty() && millis() - _attemptedAt >= RetryMs)
     {
         WiFi.disconnect(); // drop any attempt still in progress
         attempt();

@@ -1,7 +1,7 @@
 #include "WebConsole.h"
 
 #include "AppLog.h"
-#include "CityMap.h"
+#include "SettingsForm.h"
 
 #include <ArduinoJson.h>
 #include <LittleFS.h>
@@ -113,50 +113,14 @@ void WebConsole::receiveSettings()
         return;
     }
 
-    // Work on a copy, so a rejected form changes nothing.
-    Settings next = _settings;
-
-    const auto number = [this](const char* field, int& value, int low, int high) {
-        if (_http.hasArg(field))
-            value = constrain(_http.arg(field).toInt(), low, high);
+    const auto read = [this](const char* field, String& value) {
+        if (!_http.hasArg(field)) return false;
+        value = _http.arg(field);
+        return true;
     };
-    number("refresh_interval", next.refreshMinutes, 1, 24 * 60);
-    number("full_refresh_every_n", next.fullRefreshEvery, 1, 100);
-    number("timezone_offset", next.utcOffsetHours, -12, 14);
-
-    if (_http.hasArg("wifi_ssid")) next.wifiName = _http.arg("wifi_ssid");
-    if (!_http.arg("wifi_password").isEmpty())
-        next.wifiPassword = _http.arg("wifi_password");
-
-    if (_http.hasArg("weather_city"))
-    {
-        next.city = _http.arg("weather_city");
-        next.city.trim();
-
-        String office;
-        const auto result = CityMap::findOffice(next.city, office);
-        if (result == CityMap::Result::NOT_FOUND)
-        {
-            _http.send(400, "text/plain; charset=utf-8",
-                "City not found: " + next.city +
-                "\nUse the full Japanese name, for example 川崎市.");
-            return;
-        }
-        if (result != CityMap::Result::FOUND)
-        {
-            _http.send(500, "text/plain", "City list could not be read");
-            return;
-        }
-    }
-
-    if (!next.save())
-    {
-        _http.send(500, "text/plain", "Settings could not be stored");
-        return;
-    }
-    _settings = next;
-    _settingsChanged = true;
-    _http.send(200, "text/plain", "OK");
+    const auto result = SettingsForm::apply(read, _settings, false);
+    if (result.ok()) _settingsChanged = true;
+    _http.send(result.status, "text/plain; charset=utf-8", result.message);
 }
 
 void WebConsole::sendScreenshot()

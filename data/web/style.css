@@ -50,4 +50,6 @@ fieldset {
 
 legend { font-weight: 700; }
 fieldset input { font: inherit; padding: .4rem; margin-bottom: .6rem; }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .4rem; }
+.choices button { overflow-wrap: anywhere; text-align: left; }
 button { font: inherit; padding: .35rem 1.1rem; }

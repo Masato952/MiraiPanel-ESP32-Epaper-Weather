@@ -3,6 +3,7 @@
 #include "OtaUpdate.h"
 #include "Panel.h"
 #include "Settings.h"
+#include "SetupMode.h"
 #include "Version.h"
 #include "WeatherModule.h"
 #include "WeatherRenderer.h"
@@ -15,6 +16,7 @@ static WifiLink wifi;
 static WeatherModule weather;
 static WeatherRenderer renderer;
 static WebConsole web(settings, panel);
+static SetupMode setupMode(settings);
 
 static bool servicesRunning = false;
 static bool forecastCurrent = false;
@@ -45,6 +47,18 @@ static void startServices()
     if (settings.otaEnabled()) OtaUpdate::begin(settings.otaPassword);
 }
 
+static void restart()
+{
+    AppLog::line("[System] Restarting with the new settings");
+    const unsigned long start = millis();
+    while (millis() - start < 2000) // let the last reply reach the phone
+    {
+        setupMode.poll();
+        delay(10);
+    }
+    ESP.restart();
+}
+
 void setup()
 {
     Serial.begin(115200);
@@ -55,19 +69,33 @@ void setup()
     FileSystemManager::begin(true);
     settings.load();
 
-    // Without a connection, show an empty forecast and let loop() recover.
+    // Offer setup if there is no connection. The saved network is still tried
+    // in the background, because after a power cut the router may start later.
     wifi.begin(settings.wifiName, settings.wifiPassword);
-    if (!wifi.waitUntilUp(30000))
+    if (!wifi.waitUntilUp(settings.wifiName.isEmpty() ? 0 : 30000))
     {
-        AppLog::line("[WiFi] Not connected yet; retrying in the background");
-        refreshScreen();
+        wifi.shareRadio(true);
+        setupMode.begin(panel);
+        wifi.postpone();
     }
 }
 
 void loop()
 {
+    if (setupMode.active())
+    {
+        setupMode.poll();
+        if (setupMode.finished()) restart();
+        if (setupMode.inUse()) wifi.postpone();
+    }
+
     if (wifi.poll() == WifiLink::Event::Up)
     {
+        if (setupMode.active())
+        {
+            setupMode.end();
+            wifi.shareRadio(false);
+        }
         startServices();
         // After a short dropout the screen is still right; spare the panel.
         if (!forecastCurrent) refreshScreen();
@@ -77,7 +105,11 @@ void loop()
     web.poll();
 
     const unsigned long interval = max(1, settings.refreshMinutes) * 60000UL;
-    if (web.takeSettingsChanged() || millis() - refreshedAt >= interval)
+    const bool changed = web.takeSettingsChanged();
+    if (changed && !wifi.uses(settings.wifiName, settings.wifiPassword)) restart();
+
+    // The setup instructions stay on the screen until they are used.
+    if (!setupMode.active() && (changed || millis() - refreshedAt >= interval))
         refreshScreen();
 
     delay(20);

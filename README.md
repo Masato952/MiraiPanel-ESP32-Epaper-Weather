@@ -32,7 +32,7 @@ The firmware runs continuously. Battery life and deep sleep have not been valida
 
 The project includes the [N8R8 board definition](boards/esp32-s3-devkitc1-n8r8.json). Open the repository root so PlatformIO can find it. The ESP32 platform and library versions are pinned in [platformio.ini](platformio.ini).
 
-The display pin mapping is defined in [Pins.h](lib/SharedConfig/Pins.h). Check your board revision before using different hardware.
+The display pin mapping is defined in [Board.h](lib/Board/Board.h). Check your board revision before using different hardware.
 
 ## Quick start (USB)
 
@@ -53,6 +53,35 @@ pio device monitor -b 115200
 
 For a build check without hardware, run `pio run` and `pio run -t buildfs`. Keep LittleFS images private when they include `data/config.json`.
 
+## Wi-Fi setup from a phone
+
+> In development. Tested on a CrowPanel with an Android phone, not yet with an iPhone.
+
+If no Wi-Fi is configured, or the device cannot connect within 30 seconds of starting, the screen shows how to set it up.
+
+1. Scan the QR code on the screen to join `MiraiPanel-Setup`.
+2. If the settings page does not open by itself, go to `http://192.168.4.1/`.
+3. Save your Wi-Fi and city. The device restarts and connects.
+
+The page can also set the password for the web interface. A saved network is retried every minute while nobody is using the setup. The access point password and the Bluetooth number change on every start and appear only on the screen.
+
+### Bluetooth LE
+
+There is no companion app. Use a BLE app such as nRF Connect, pair with the six-digit number on the screen and write JSON in this form. After five wrong numbers, Bluetooth stays off until the next restart.
+
+| | |
+| --- | --- |
+| Device name | `MiraiPanel` |
+| Service | `7e57a000-4f9b-4b85-9b25-2c3f8f2d7001` |
+| Settings (write) | `7e57a001-4f9b-4b85-9b25-2c3f8f2d7001` |
+| Status (read, notify) | `7e57a002-4f9b-4b85-9b25-2c3f8f2d7001` |
+
+```json
+{"wifi_ssid": "YourWiFi", "wifi_password": "YourPassword", "weather_city": "川崎市"}
+```
+
+`refresh_interval`, `full_refresh_every_n`, `timezone_offset` and `web_password` are accepted too.
+
 ## Local web interface
 
 On a trusted home LAN, open the IP address shown in the serial monitor and sign in with username `admin` and the configured web password.
@@ -67,7 +96,7 @@ On a trusted home LAN, open the IP address shown in the serial monitor and sign 
 
 ![Settings page](doc/png/settings.png)
 
-Leave the Wi-Fi password field blank to keep the existing password. Reboot after changing Wi-Fi credentials. 
+Leave the Wi-Fi password field blank to keep the existing password. With a new network name, a blank password means an open network. The device restarts when the Wi-Fi settings change.
 
 The web interface sends credentials over unencrypted HTTP. Do not expose it or OTA (port 3232) to the internet or use them on an untrusted LAN. OTA is disabled unless a local password is configured; use USB as the recovery path.
 
@@ -88,6 +117,8 @@ lib/WifiLink/             Wi-Fi connection and recovery
 lib/WebConsole/           Local web pages
 lib/OtaUpdate/            Wireless firmware updates
 lib/Settings/             Local configuration
+lib/SettingsForm/         Checks for submitted settings
+lib/SetupMode/            Phone setup over Wi-Fi and Bluetooth
 lib/FileSystemManage/     LittleFS mounting
 lib/AppLog/               Serial and web log
 data/                    Local filesystem assets

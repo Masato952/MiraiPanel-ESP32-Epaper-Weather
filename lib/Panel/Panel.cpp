@@ -38,6 +38,11 @@ void Panel::frame(int x, int y, int w, int h)
     _canvas.drawRect(x, y, w, h, Black);
 }
 
+void Panel::block(int x, int y, int w, int h)
+{
+    _canvas.fillRect(x, y, w, h, Black);
+}
+
 void Panel::bitmap(int x, int y, int w, int h, const uint8_t* bits)
 {
     _canvas.drawBitmap(x, y, bits, w, h, Black);
