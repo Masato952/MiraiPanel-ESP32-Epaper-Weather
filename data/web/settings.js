@@ -133,7 +133,7 @@ async function saveSettings()
     }
     else
     {
-        alert("Save failed!");
+        alert("Save failed!\n" + await res.text());
     }
 }
 

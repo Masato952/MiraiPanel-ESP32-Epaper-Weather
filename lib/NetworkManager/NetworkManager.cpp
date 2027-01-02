@@ -32,15 +32,7 @@ bool NetworkManager::connect(unsigned long timeoutMs,int timezoneOffset) {
     WiFi.disconnect(true);
     delay(100);
 
-    // Set WiFi mode and begin connection
-    WiFi.mode(WIFI_STA);
-
-    // Configure DNS servers (Google DNS primary, Cloudflare secondary)
-    IPAddress dns1(8, 8, 8, 8);      // Google DNS
-    IPAddress dns2(1, 1, 1, 1);      // Cloudflare DNS
-    WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, dns1, dns2);
-
-    WiFi.begin(_ssid.c_str(), _password.c_str());
+    startConnect();
 
     // Wait for connection with timeout
     unsigned long startTime = millis();
@@ -60,6 +52,19 @@ bool NetworkManager::connect(unsigned long timeoutMs,int timezoneOffset) {
 
     syncTime(timezoneOffset);
     return true;
+}
+
+void NetworkManager::startConnect() {
+    if (_ssid.length() == 0) return;
+
+    WiFi.mode(WIFI_STA);
+
+    // Configure DNS servers (Google DNS primary, Cloudflare secondary)
+    IPAddress dns1(8, 8, 8, 8);      // Google DNS
+    IPAddress dns2(1, 1, 1, 1);      // Cloudflare DNS
+    WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, dns1, dns2);
+
+    WiFi.begin(_ssid.c_str(), _password.c_str());
 }
 
 void NetworkManager::disconnect() {

@@ -1,13 +1,29 @@
 # First release verification
 
+## v1.0.0-preview.3
+
+Tested on 2027-01-02 on a CrowPanel 5.79-inch (ESP32-S3, 8 MB flash, 8 MB PSRAM) over USB and Wi-Fi. The refresh cycle and the reboot check ran on preview.2; that code is unchanged.
+
+- [x] Flash the firmware and filesystem over USB.
+- [x] Compare all three columns with the JMA data from the 05:00 report.
+- [ ] Compare all three columns with the JMA data from the 17:00 report.
+- [x] With `full_refresh_every_n` set to 3, see one full refresh, two partial refreshes, then a full refresh. Partial refreshes leave faint ghosting until the next full refresh.
+- [x] Recover after a failed connection at boot and after a dropped connection. Both were simulated in a test build; a real router restart is still to be tested.
+- [x] Reject unknown city names in the web settings and keep the previous settings.
+- [x] Reject missing and wrong web passwords on every page. No response contained a Wi-Fi or management password.
+- [x] Keep the Wi-Fi password after saving an empty field and rebooting.
+- [x] Reject a wrong OTA password; update with the right one and boot from the new partition.
+- [ ] Run for 24 hours.
+
+Firmware: 1,454,009 bytes of program flash, 86,180 bytes of static RAM.
+
 ## v1.0.0-preview.2
 
 - [x] Match forecasts to calendar dates. Earlier versions, including preview.1, could show the day after tomorrow in the second column and tomorrow's temperatures under today.
 - [x] Run `test/forecast_parser_test.cpp` on a PC. It covers a saved 17:00 JMA report, a synthetic 05:00 report across a month end, and an empty document.
 - [x] Build the firmware and the filesystem image.
-- [ ] Compare all three columns with the JMA website on the device, after both the 05:00 and 17:00 reports.
 
-The hardware checks below still apply. The measurements below are from preview.1.
+The lists below are the original plan. See preview.3 above for device results. The measurements below are from preview.1.
 
 ## v1.0.0-preview.1
 

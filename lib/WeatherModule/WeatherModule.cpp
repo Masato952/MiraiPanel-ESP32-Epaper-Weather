@@ -2,6 +2,7 @@
 
 #include "ConfigManager.h"
 #include "ForecastParser.h"
+#include "CityMap.h"
 
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
@@ -18,65 +19,27 @@ String WeatherModule::buildForecastUrlFromCityName(
         "[WeatherModule] city=%s\n",
         cityName.c_str()
     );
-    File file =
-        LittleFS.open(
-            "/citymap.json",
-            "r"
-        );
 
-    if (!file)
+    String officeCode;
+
+    switch (CityMap::findOffice(cityName, officeCode))
     {
-        DEBUG_PRINTLN(
-            "[WeatherModule][ERROR] citymap.json open failed\n"
-        );
+        case CityMap::Result::FOUND:
+            break;
 
-        return "";
+        case CityMap::Result::NOT_FOUND:
+            DEBUG_PRINTF(
+                "[WeatherModule][ERROR] city not found: %s\n",
+                cityName.c_str()
+            );
+            return "";
+
+        default:
+            DEBUG_PRINTLN(
+                "[WeatherModule][ERROR] citymap.json could not be read\n"
+            );
+            return "";
     }
-
-    JsonDocument doc;
-
-    DeserializationError error =
-        deserializeJson(
-            doc,
-            file
-        );
-
-    file.close();
-
-    if (error)
-    {
-        DEBUG_PRINTLN(
-            "[WeatherModule][ERROR] citymap.json parse failed\n"
-        );
-
-        return "";
-    }
-
-    // ====================================
-    // Check city exists
-    // ====================================
-
-    if (
-        !doc[cityName]
-            .is<JsonObject>()
-    )
-    {
-        DEBUG_PRINTF(
-            "[WeatherModule][ERROR] city not found: %s\n",
-            cityName.c_str()
-        );
-
-        return "";
-    }
-
-    // ====================================
-    // Get office code
-    // ====================================
-
-    String officeCode =
-        doc[cityName]
-           ["officeCode"]
-        .as<String>();
 
     DEBUG_PRINTF(
         "[WeatherModule] city=%s office=%s\n",
@@ -199,11 +162,15 @@ WeatherModule::fetchWeatherData()
     if (WiFi.status() != WL_CONNECTED)
         return FetchResult::WIFI_ERROR;
 
-    _data.cityName = _config->getWeatherCity();
-    String url =
+    const String cityName = _config->getWeatherCity();
+
+    const String url =
         buildForecastUrlFromCityName(
-            _data.cityName
+            cityName
         );
+
+    if (url.isEmpty())
+        return FetchResult::CITY_ERROR;
 
     HTTPClient http;
 
@@ -269,6 +236,9 @@ WeatherModule::fetchWeatherData()
     // ============================================
     // Common Info
     // ============================================
+
+    // Update the name together with its forecast, never on a failed fetch.
+    _data.cityName = cityName;
 
     _data.publishingOffice =
         doc[0]["publishingOffice"] | "";

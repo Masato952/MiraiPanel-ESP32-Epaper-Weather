@@ -1,6 +1,7 @@
 #include "DebugServer.h"
 #include "DisplayManager.h"
 #include "FileSystemManager.h"
+#include "CityMap.h"
 
 #include <SharedConfig.h>
 #include <WiFi.h>
@@ -272,7 +273,22 @@ void DebugServer::handleUpdate()
     next.setWiFiCredentials(ssid, password);
 
     if (_server.hasArg("weather_city")) {
-        next.setWeatherCity(_server.arg("weather_city"));
+        String city = _server.arg("weather_city");
+        city.trim();
+
+        String officeCode;
+        switch (CityMap::findOffice(city, officeCode)) {
+            case CityMap::Result::FOUND:
+                break;
+            case CityMap::Result::NOT_FOUND:
+                _server.send(400, "text/plain; charset=utf-8",
+                    "City not found: " + city + "\nUse the full Japanese name, for example 川崎市.");
+                return;
+            default:
+                _server.send(500, "text/plain", "City list could not be read");
+                return;
+        }
+        next.setWeatherCity(city);
     }
     if (_server.hasArg("refresh_interval")) {
         next.setRefreshInterval(_server.arg("refresh_interval").toInt());

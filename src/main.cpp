@@ -28,6 +28,9 @@ WeatherModule   weatherModule;
 WeatherRenderer weatherRenderer;
 GraphRenderer graph;
 
+bool servicesStarted = false;
+bool lastFetchOk = false;
+
 // ============================================================================
 // Forward Declarations
 // ============================================================================
@@ -35,6 +38,9 @@ GraphRenderer graph;
 void initializeSystem();
 void printBootInfo();
 void printOTAInfo();
+
+void startNetworkServices();
+void maintainNetwork();
 
 void fetchAllData();
 void renderDisplay();
@@ -67,6 +73,8 @@ void loop()
     if (config.getOTAPassword().length() >= 12) otaManager.handle();
 
     debugServer.handleClient();
+
+    maintainNetwork();
 
     // ====================================
     // Settings-triggered refresh
@@ -124,18 +132,72 @@ void initializeSystem() {
     config.load();
     Serial.println("[MainTask] Network Init");
     network.setCredentials(config.getWiFiSSID(), config.getWiFiPassword());
-    if (network.connect(WIFI_CONNECT_TIMEOUT_MS,config.getTimezoneOffset())) {  
-        if (config.getOTAPassword().length() >= 12) {
-            otaManager.begin(OTA_HOSTNAME, config.getOTAPassword().c_str(), OTA_PORT);
-        }
-        if (config.getWebPassword().length() >= 12) {
-            debugServer.begin(&displayManager, &config);
-        }
+    if (network.connect(WIFI_CONNECT_TIMEOUT_MS,config.getTimezoneOffset())) {
+        startNetworkServices();
     } else {
         Serial.println("[WiFi] Connection FAILED");
     }
     weatherModule.begin(&config);
 
+}
+
+// ============================================================================
+// Network Services and Reconnection
+// ============================================================================
+
+void startNetworkServices()
+{
+    if (config.getOTAPassword().length() >= 12) {
+        otaManager.begin(OTA_HOSTNAME, config.getOTAPassword().c_str(), OTA_PORT);
+    }
+    if (config.getWebPassword().length() >= 12) {
+        debugServer.begin(&displayManager, &config);
+    }
+    servicesStarted = true;
+}
+
+void maintainNetwork()
+{
+    static bool wasConnected = servicesStarted;
+    static unsigned long lastAttempt = millis();
+
+    if (!network.isConnected())
+    {
+        if (wasConnected)
+        {
+            Serial.println("[WiFi] Connection lost");
+            wasConnected = false;
+            lastAttempt = millis();
+        }
+        else if (millis() - lastAttempt >= OFFLINE_RETRY_SECONDS * 1000UL)
+        {
+            Serial.println("[WiFi] Retrying connection");
+            network.startConnect();
+            lastAttempt = millis();
+        }
+        return;
+    }
+
+    if (wasConnected) return;
+
+    wasConnected = true;
+    Serial.printf(
+        "[WiFi] Connected: %s\n",
+        network.getIPAddress().toString().c_str()
+    );
+
+    if (!servicesStarted)
+    {
+        network.syncTime(config.getTimezoneOffset());
+        startNetworkServices();
+    }
+
+    // Redraw only when the screen is missing data, to spare the panel.
+    if (!lastFetchOk)
+    {
+        fetchAllData();
+        renderDisplay();
+    }
 }
 
 // ============================================================================
@@ -182,12 +244,10 @@ void printOTAInfo()
 
 void fetchAllData()
 {
-    if (!network.isConnected())
-    {
-        return;
-    }
-
-    weatherModule.fetchWeatherData();
+    lastFetchOk =
+        network.isConnected() &&
+        weatherModule.fetchWeatherData() ==
+            WeatherModule::FetchResult::SUCCESS;
 }
 
 void renderDisplay()

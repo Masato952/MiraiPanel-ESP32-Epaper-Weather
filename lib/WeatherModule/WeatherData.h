@@ -2,6 +2,7 @@
 #define WEATHER_DATA_H
 
 #include <Arduino.h>
+#include <math.h>
 
 // ============================================
 // 1 Day Forecast
@@ -25,7 +26,8 @@ struct ForecastItem
 
     // JMA weather code
     // 100 / 101 / 200 / 300 ...
-    int weatherCode;
+    // -1: no data
+    int weatherCode = -1;
 
     // Wind text
     // 東の風　後　南の風
@@ -41,17 +43,18 @@ struct ForecastItem
 
     // [%]
     // 20 / 30 / 70 ...
-    int rainProbability[4];
+    // 255: no data
+    int rainProbability[4] = {255, 255, 255, 255};
 
     // ====================================
     // Temperature
     // ====================================
 
     // min temp
-    float tempMin;
+    float tempMin = NAN;
 
     // max temp
-    float tempMax;
+    float tempMax = NAN;
 
     // ====================================
     // Reliability

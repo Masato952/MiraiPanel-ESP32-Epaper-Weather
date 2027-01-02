@@ -29,6 +29,7 @@ public:
         WIFI_ERROR,
         HTTP_ERROR,
         PARSE_ERROR,
+        CITY_ERROR,
         TIMEOUT
     };
 

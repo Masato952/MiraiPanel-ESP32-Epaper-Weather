@@ -33,6 +33,9 @@ public:
         int timezoneOffset
     );
 
+    // Starts a connection attempt without waiting for the result.
+    void startConnect();
+
     void disconnect();
 
     bool isConnected() const;

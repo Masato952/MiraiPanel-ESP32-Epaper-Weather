@@ -27,7 +27,7 @@ function page() {
             if (url === '/config') return {ok: true, json: async () => config};
             assert.equal(url, '/update');
             state.request = options;
-            return {ok: state.ok};
+            return {ok: state.ok, text: async () => 'City not found: test'};
         }
     };
     vm.runInNewContext(readFileSync('data/web/settings.js', 'utf8'), context);
@@ -58,6 +58,7 @@ test('a new Wi-Fi password can be retried after failure and is cleared after suc
     ui.ok = false;
     await ui.save();
     assert.match(ui.message, /fail/i);
+    assert.match(ui.message, /City not found/);
     assert.equal(input.value, edited);
     ui.ok = true;
     await ui.save();
