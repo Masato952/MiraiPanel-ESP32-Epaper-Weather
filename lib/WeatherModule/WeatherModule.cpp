@@ -74,13 +74,6 @@ bool WeatherModule::outdated() const
 
 bool WeatherModule::update(const String& city)
 {
-    const bool fetched = fetch(city);
-    if (!_report.isNull()) arrangeDays();
-    return fetched;
-}
-
-bool WeatherModule::fetch(const String& city)
-{
     String office;
     if (CityMap::findOffice(city, office) != CityMap::Result::FOUND)
     {
@@ -109,6 +102,8 @@ bool WeatherModule::fetch(const String& city)
 
 void WeatherModule::arrangeDays()
 {
+    if (_report.isNull()) return;
+
     char today[11];
     char tomorrow[11];
     char dayAfter[11];

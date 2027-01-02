@@ -30,6 +30,7 @@ static void refreshScreen()
     static bool hadBanner = false;
 
     forecastCurrent = wifi.isUp() && weather.update(settings.city);
+    weather.arrangeDays();
     const bool outdated = weather.outdated();
     renderer.render(panel, weather.data(), wifi.signalText(), outdated);
 

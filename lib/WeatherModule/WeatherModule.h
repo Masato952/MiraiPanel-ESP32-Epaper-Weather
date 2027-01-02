@@ -8,9 +8,11 @@
 class WeatherModule
 {
 public:
-    // On failure the previous forecast stays available. Either way the days
-    // move on with the calendar.
+    // On failure the previous forecast stays available.
     bool update(const String& city);
+
+    // Moves the days on with the calendar; needs no connection.
+    void arrangeDays();
 
     const WeatherData& data() const { return _data; }
 
@@ -18,9 +20,6 @@ public:
     bool outdated() const;
 
 private:
-    bool fetch(const String& city);
-    void arrangeDays();
-
     JsonDocument _report;
     WeatherData _data;
 };
