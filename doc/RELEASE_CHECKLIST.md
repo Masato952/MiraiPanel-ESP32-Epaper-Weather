@@ -1,4 +1,22 @@
-# First release verification
+# Release verification
+
+## v1.1.0-preview.1
+
+Tested on 2027-01-02 on the same CrowPanel with an Android phone.
+
+- [x] Without `config.json`, join the access point from the QR code; the settings page opens by itself. Save, restart, connect and show the forecast.
+- [x] BLE refuses a write before pairing and accepts it after the six-digit number.
+- [x] Leave setup and show the forecast once the saved network answers (simulated in a test build).
+- [x] Show the issue time. With a simulated clock, show and clear the outdated notice, and move the columns on at midnight, online and offline.
+- [x] Repeat the web password and settings checks.
+- [x] Show the web address on the screen. `miraipanel.local` also works, but lookups from a Windows PC failed at times although the device answered.
+- [x] Reject a wrong OTA password; update with the right one.
+- [x] Build the firmware and filesystem from a copy that contains only the repository files. Firmware: 2,041,477 bytes of program flash, 81,924 bytes of static RAM.
+- [ ] Set up from an iPhone.
+- [ ] Send Wi-Fi settings over BLE; stop BLE after five wrong numbers.
+- [ ] Compare all three columns with the JMA data from the 17:00 report.
+- [ ] Restart a real router while the device is running.
+- [ ] Run for 24 hours.
 
 ## v1.0.0-preview.4
 

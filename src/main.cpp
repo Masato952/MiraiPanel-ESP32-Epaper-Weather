@@ -32,7 +32,8 @@ static void refreshScreen()
     forecastCurrent = wifi.isUp() && weather.update(settings.city);
     weather.arrangeDays();
     const bool outdated = weather.outdated();
-    renderer.render(panel, weather.data(), wifi.signalText(), outdated);
+    renderer.render(panel, weather.data(), wifi.signalText(),
+        settings.webEnabled() ? wifi.address() : String(), outdated);
 
     const bool banner = outdated || weather.data().reportDatetime.isEmpty();
     // A partial refresh would leave a shadow of the black banner.
@@ -48,6 +49,7 @@ static void startServices()
 {
     if (servicesRunning) return;
     servicesRunning = true;
+    wifi.stayAwake();
 
     configTime(settings.utcOffsetHours * 3600, 0, "ntp.nict.jp", "pool.ntp.org");
     // The first screen needs today's date. Without it, the report's is used.

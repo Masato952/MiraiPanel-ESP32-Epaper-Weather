@@ -12,6 +12,7 @@ public:
         Panel& panel,
         const WeatherData& data,
         const String& signal,
+        const String& webAddress, // empty if there is no web console
         bool outdated
     );
 

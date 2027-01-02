@@ -17,6 +17,10 @@ public:
     // built-in reconnect would hop channels all the time.
     void shareRadio(bool shared);
 
+    // Turns off power saving, which makes the device miss many lookups of its
+    // local name. Not allowed while Bluetooth is running.
+    void stayAwake();
+
     // Puts off the next attempt.
     void postpone() { _attemptedAt = millis(); }
 
@@ -27,6 +31,7 @@ public:
 
     bool isUp() const;
     String signalText() const;
+    String address() const; // empty while offline
 
 private:
     void attempt();

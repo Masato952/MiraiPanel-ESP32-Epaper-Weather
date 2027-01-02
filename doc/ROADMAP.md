@@ -15,9 +15,11 @@ This is a proposed roadmap, not a delivery commitment.
 
 ## Next release: usability
 
-- Improve first-run setup and Wi-Fi recovery.
-- Add clearer weather-data error/stale indicators.
-- Improve configuration validation and responsive web layout.
+- [x] Improve first-run setup and Wi-Fi recovery.
+- [x] Add clearer weather-data error/stale indicators.
+- [x] Improve configuration validation and responsive web layout.
+- Reduce ghosting after partial refreshes.
+- Flash the firmware from a browser.
 - Record real power consumption and investigate deep sleep trade-offs.
 
 ## Later: home dashboard

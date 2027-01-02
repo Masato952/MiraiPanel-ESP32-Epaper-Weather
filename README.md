@@ -4,14 +4,16 @@ A DIY ESP32-S3 e-paper weather dashboard for Japan, using Japan Meteorological A
 
 [日本語](README.ja.md) | [Roadmap](doc/ROADMAP.md) | [Release checks](doc/RELEASE_CHECKLIST.md)
 
-> **v1.0.0-preview.4 · Source preview**
-> Forecast display, web settings, OTA updates and Wi-Fi recovery were tested on a CrowPanel. The 17:00 forecast on the device and 24-hour operation are still to be checked. The photo was taken with preview.2, which draws the same screen. No prebuilt firmware is included.
+> **v1.1.0-preview.1 · Source preview**
+> Phone setup, forecast display and web settings were tested on a CrowPanel. iPhone setup and 24-hour operation are still to be checked. The photo was taken with v1.0.0-preview.2, before the issue time was added to the screen. No prebuilt firmware is included.
 
 ![MiraiPanel device](doc/png/screenphoto.jpg)
 
 ## What it does
 
 - Three-day weather forecast from JMA, with a local Japanese city mapping database.
+- Wi-Fi and city setup from a phone, using a QR code on the screen.
+- Issue time of the forecast, and a notice when a newer one should have arrived.
 - Monochrome 792 × 272 display with full and partial refresh.
 - Local browser interface for settings, display screenshots and logs.
 - Optional Arduino OTA firmware updates.
@@ -38,8 +40,8 @@ The display pin mapping is defined in [Board.h](lib/Board/Board.h). Check your b
 
 1. Install VS Code with PlatformIO or the PlatformIO CLI.
 2. Clone this repository and open its root folder.
-3. For a new setup, copy `data/config.json.example` to `data/config.json`. If you already have a configuration, add the `security` section from the example to your existing file.
-4. Edit the local file to set your Wi-Fi SSID/password and city. To enable the local web interface and OTA, set separate passwords in `security.web_password` and `security.ota_password`. Use at least 12 printable ASCII characters for each. The firmware disables each service if its password is shorter than 12 bytes. Do not commit your local configuration.
+3. To set up the device from a phone, skip to step 5; no configuration file is needed.
+4. To store the settings beforehand, or to enable OTA, copy `data/config.json.example` to `data/config.json`. Set your Wi-Fi SSID/password and city. For the local web interface and OTA, set separate passwords in `security.web_password` and `security.ota_password`. Use at least 12 printable ASCII characters for each. The firmware disables each service if its password is shorter than 12 bytes. Do not commit your local configuration.
 5. Back up your existing settings. Connect the board by USB and run these commands in order.
 
 ```bash
@@ -49,13 +51,11 @@ pio run -t uploadfs
 pio device monitor -b 115200
 ```
 
-**Upload the firmware first.** Older firmware can serve the entire configuration file over HTTP. Writing the new credentials while that firmware is running could expose them. Then upload the matching LittleFS image with `uploadfs`, which replaces all files on the device. Reset the board and look for the IP address in the serial monitor. If Wi-Fi fails, correct the local config and repeat the filesystem upload.
+**Upload the firmware first.** Older firmware can serve the entire configuration file over HTTP. Writing the new credentials while that firmware is running could expose them. Then upload the matching LittleFS image with `uploadfs`, which replaces all files on the device. Reset the board. Without a working Wi-Fi configuration, the screen shows the phone setup described below.
 
 For a build check without hardware, run `pio run` and `pio run -t buildfs`. Keep LittleFS images private when they include `data/config.json`.
 
 ## Wi-Fi setup from a phone
-
-> In development. Tested on a CrowPanel with an Android phone, not yet with an iPhone.
 
 If no Wi-Fi is configured, or the device cannot connect within 30 seconds of starting, the screen shows how to set it up.
 
@@ -84,7 +84,7 @@ There is no companion app. Use a BLE app such as nRF Connect, pair with the six-
 
 ## Local web interface
 
-On a trusted home LAN, open the IP address shown in the serial monitor and sign in with username `admin` and the configured web password.
+On a trusted home LAN, open the address shown at the bottom of the screen, for example `http://192.168.1.12/`, and sign in with username `admin` and the configured web password. `http://miraipanel.local/` works too, but not every computer or phone finds that name reliably.
 
 | URL | Purpose |
 | --- | --- |

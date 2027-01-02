@@ -2,8 +2,10 @@
 
 #include "AppLog.h"
 #include "SettingsForm.h"
+#include "Version.h"
 
 #include <ArduinoJson.h>
+#include <ESPmDNS.h>
 #include <LittleFS.h>
 
 // Browsers do not let other sites add this header without permission.
@@ -39,7 +41,9 @@ void WebConsole::begin()
     _http.collectHeaders(headers, 1);
     _http.begin();
     _active = true;
-    AppLog::line("[Web] Ready");
+
+    if (MDNS.begin(MIRAI_HOSTNAME)) MDNS.addService("http", "tcp", 80);
+    AppLog::line("[Web] Ready at http://" MIRAI_HOSTNAME ".local/");
 }
 
 void WebConsole::poll()

@@ -1,6 +1,7 @@
 #include "OtaUpdate.h"
 
 #include "AppLog.h"
+#include "Version.h"
 
 #include <ArduinoOTA.h>
 
@@ -21,7 +22,7 @@ static const char* describe(ota_error_t error)
 
 void OtaUpdate::begin(const String& password)
 {
-    ArduinoOTA.setHostname("miraipanel");
+    ArduinoOTA.setHostname(MIRAI_HOSTNAME);
     ArduinoOTA.setPassword(password.c_str());
     ArduinoOTA.onStart([] { AppLog::line("[OTA] Receiving"); });
     ArduinoOTA.onEnd([] { AppLog::line("[OTA] Complete; restarting"); });

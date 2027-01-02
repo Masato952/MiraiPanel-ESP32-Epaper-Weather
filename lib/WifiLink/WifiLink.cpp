@@ -40,6 +40,11 @@ void WifiLink::shareRadio(bool shared)
     if (shared) WiFi.disconnect();
 }
 
+void WifiLink::stayAwake()
+{
+    WiFi.setSleep(false);
+}
+
 WifiLink::Event WifiLink::poll()
 {
     const bool up = isUp();
@@ -68,6 +73,11 @@ WifiLink::Event WifiLink::poll()
 bool WifiLink::isUp() const
 {
     return WiFi.status() == WL_CONNECTED;
+}
+
+String WifiLink::address() const
+{
+    return isUp() ? WiFi.localIP().toString() : String();
 }
 
 String WifiLink::signalText() const

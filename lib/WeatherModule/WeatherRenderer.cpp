@@ -19,6 +19,7 @@ void WeatherRenderer::render(
     Panel& panel,
     const WeatherData& data,
     const String& signal,
+    const String& webAddress,
     bool outdated
 )
 {
@@ -80,6 +81,13 @@ void WeatherRenderer::render(
         20,
         255,
         data.cityName.c_str()
+    );
+
+    // Starts after the longest city name.
+    panel.text(
+        172,
+        255,
+        webAddress
     );
 
     panel.text(
